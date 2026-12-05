@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 /**
@@ -21,8 +22,15 @@ import { usePathname, useSearchParams } from "next/navigation";
  *    also trigger the overlay. Used by the shop sidebar category switcher.
  * 4. A 6-second safety timeout hides the overlay even if something goes
  *    wrong so the user is never stuck.
+ *
+ * `useSearchParams()` requires a Suspense boundary during static
+ * prerendering (Next.js throws otherwise and breaks the production build).
+ * The public `<NavigationLoader />` wraps the inner logic in <Suspense>
+ * so callers don't have to — the fallback renders nothing, which is fine
+ * because the overlay is only ever shown during live client-side
+ * navigation, never during SSR/prerender.
  */
-export function NavigationLoader() {
+function NavigationLoaderInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [navigating, setNavigating] = React.useState(false);
@@ -168,5 +176,19 @@ export function NavigationLoader() {
         }
       `}</style>
     </div>
+  );
+}
+
+/**
+ * Public wrapper. Wraps the inner loader (which uses useSearchParams) in a
+ * Suspense boundary so the component is safe to render during static
+ * prerendering. The fallback renders nothing — the overlay is only ever
+ * shown during live client-side navigation, never during SSR/prerender.
+ */
+export function NavigationLoader() {
+  return (
+    <Suspense fallback={null}>
+      <NavigationLoaderInner />
+    </Suspense>
   );
 }
