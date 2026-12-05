@@ -50,48 +50,69 @@ export async function GET() {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // For each product, fetch its sizes, colors, images, specifications,
-    // and order count (how many orders include this product)
-    const productsWithVariants = await Promise.all(
-      (products || []).map(async (product) => {
-        const [sizesRes, colorsRes, imagesRes, specsRes, ordersRes] = await Promise.all([
-          admin
-            .from("product_sizes")
-            .select("*")
-            .eq("product_id", product.id)
-            .order("sort_order", { ascending: true }),
-          admin
-            .from("product_colors")
-            .select("*")
-            .eq("product_id", product.id),
-          admin
-            .from("product_images")
-            .select("*")
-            .eq("product_id", product.id)
-            .order("position", { ascending: true }),
-          admin
-            .from("product_specifications")
-            .select("name, value")
-            .eq("product_id", product.id),
-          // Count orders that include this product (order_items.product_id may be
-          // NULL after product deletion, but for existing products it'll be set).
-          // We count unique order_ids to get total order count for this product.
-          admin
-            .from("order_items")
-            .select("order_id", { count: "exact", head: true })
-            .eq("product_id", product.id),
-        ]);
+    // Batch-fetch all sizes, colors, images, specifications, and order counts
+    // in 5 parallel queries (instead of N*5 per-product queries).
+    const productList = products || [];
+    const [sizesRes, colorsRes, imagesRes, specsRes, orderItemsRes] =
+      await Promise.all([
+        admin
+          .from("product_sizes")
+          .select("*")
+          .order("sort_order", { ascending: true }),
+        admin.from("product_colors").select("*"),
+        admin
+          .from("product_images")
+          .select("*")
+          .order("position", { ascending: true }),
+        admin.from("product_specifications").select("product_id, name, value"),
+        admin.from("order_items").select("product_id, order_id"),
+      ]);
 
-        return {
-          ...product,
-          sizes: sizesRes.data || [],
-          colors: colorsRes.data || [],
-          images: imagesRes.data || [],
-          specifications: (specsRes.data || []).map((s: any) => ({ key: s.name, value: s.value })),
-          order_count: ordersRes.count || 0,
-        };
-      })
-    );
+    const sizesByProd = new Map<string, any[]>();
+    for (const row of sizesRes.data || []) {
+      const list = sizesByProd.get(row.product_id) || [];
+      list.push(row);
+      sizesByProd.set(row.product_id, list);
+    }
+
+    const colorsByProd = new Map<string, any[]>();
+    for (const row of colorsRes.data || []) {
+      const list = colorsByProd.get(row.product_id) || [];
+      list.push(row);
+      colorsByProd.set(row.product_id, list);
+    }
+
+    const imagesByProd = new Map<string, any[]>();
+    for (const row of imagesRes.data || []) {
+      const list = imagesByProd.get(row.product_id) || [];
+      list.push(row);
+      imagesByProd.set(row.product_id, list);
+    }
+
+    const specsByProd = new Map<string, Array<{ key: string; value: string }>>();
+    for (const row of specsRes.data || []) {
+      const list = specsByProd.get(row.product_id) || [];
+      list.push({ key: row.name, value: row.value });
+      specsByProd.set(row.product_id, list);
+    }
+
+    const orderCountByProd = new Map<string, number>();
+    for (const row of orderItemsRes.data || []) {
+      if (!row.product_id) continue;
+      orderCountByProd.set(
+        row.product_id,
+        (orderCountByProd.get(row.product_id) || 0) + 1
+      );
+    }
+
+    const productsWithVariants = productList.map((product) => ({
+      ...product,
+      sizes: sizesByProd.get(product.id) || [],
+      colors: colorsByProd.get(product.id) || [],
+      images: imagesByProd.get(product.id) || [],
+      specifications: specsByProd.get(product.id) || [],
+      order_count: orderCountByProd.get(product.id) || 0,
+    }));
 
     return NextResponse.json({
       success: true,

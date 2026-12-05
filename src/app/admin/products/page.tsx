@@ -356,11 +356,29 @@ export default function AdminProductsPage() {
                     (product.colors || []).reduce((sum, c) => sum + c.stock, 0);
                   const hasVariants = (product.sizes?.length || 0) > 0 || (product.colors?.length || 0) > 0;
                   const totalStock = hasVariants ? variantStock : (product.stock ?? 0);
+                  const primaryImage =
+                    product.images?.find((img) => img.is_primary)?.url ||
+                    product.images?.[0]?.url ||
+                    null;
                   return (
                     <tr key={product.id} className="hover:bg-muted/20">
                       <td className="p-3">
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 shrink-0 rounded-md bg-muted" />
+                          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-border/50 bg-muted">
+                            {primaryImage ? (
+                              <img
+                                src={primaryImage}
+                                alt={product.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center">
+                                <Package className="h-4 w-4 text-muted-foreground/40" />
+                              </div>
+                            )}
+                          </div>
                           <div className="min-w-0">
                             <p className="line-clamp-1 text-sm font-medium">{product.name}</p>
                             <div className="mt-0.5 flex items-center gap-1">

@@ -6,11 +6,14 @@ import { getUploadRoot } from "@/lib/file-storage";
 const MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".jfif": "image/jpeg",
+  ".jpe": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".svg": "image/svg+xml",
   ".avif": "image/avif",
+  ".bmp": "image/bmp",
   ".ico": "image/x-icon",
 };
 
