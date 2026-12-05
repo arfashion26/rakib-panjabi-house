@@ -8,10 +8,9 @@ import { useLanguage } from "@/i18n/language-context";
  * CheckoutWhatsAppHelp
  *
  * A small, inline help card shown directly beneath the "Place Order"
- * button on the checkout page. It surfaces the store's WhatsApp number
- * so customers can ask questions (size, stock, delivery, payment) BEFORE
- * committing to an order — reducing abandoned carts and order-modification
- * calls after the fact.
+ * button on the checkout page. It surfaces a short "Any question?" prompt
+ * with a WhatsApp chat button so customers can ask questions (size,
+ * stock, delivery, payment) BEFORE committing to an order.
  *
  * Clicking the button opens wa.me with a pre-filled message in the
  * customer's current language (en / bn).
@@ -27,11 +26,9 @@ function normalizeWhatsAppNumber(raw: string): string {
 }
 
 export function CheckoutWhatsAppHelp() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
 
   const number = normalizeWhatsAppNumber(siteConfig.whatsapp);
-  // Pretty-printed number for display (keep the siteConfig formatting).
-  const displayNumber = siteConfig.whatsapp;
 
   const message = t("checkout.whatsappPrefillMessage");
   const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
@@ -58,19 +55,11 @@ export function CheckoutWhatsAppHelp() {
         </svg>
       </div>
 
-      {/* Text + button */}
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-foreground sm:text-sm">
-            {t("checkout.whatsappHelpTitle")}
-          </p>
-          <p className="text-[11px] text-muted-foreground sm:text-xs">
-            {t("checkout.whatsappHelpText")}
-          </p>
-          <p className="mt-0.5 text-[11px] font-medium text-[#1ebe5d] sm:text-xs" dir="ltr">
-            {displayNumber}
-          </p>
-        </div>
+      {/* Short prompt + chat button */}
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-foreground">
+          {t("checkout.whatsappHelpTitle")}
+        </p>
 
         <button
           type="button"
