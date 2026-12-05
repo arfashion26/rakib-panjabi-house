@@ -62,13 +62,41 @@ export function ensureEnvLoaded(): string {
   return "none";
 }
 
+function resolveMysqlHost(rawHost: string): string {
+  const host = (rawHost || "127.0.0.1").trim();
+  // Inside Hostinger Shared Hosting (/home/uXXXXXXXXX/...), connecting to the
+  // external `srvXXXX.hstgr.io` hostname routes over IPv6 and triggers
+  // ER_ACCESS_DENIED_ERROR for `'user'@'2a02:4780:...'`. Using `127.0.0.1`
+  // connects over local IPv4 loopback where Hostinger grants full DB access.
+  if (
+    host.endsWith(".hstgr.io") &&
+    process.cwd().startsWith("/home/") &&
+    process.env.MYSQL_FORCE_EXTERNAL_HOST !== "1"
+  ) {
+    return "127.0.0.1";
+  }
+  return host;
+}
+
+export function getResolvedMysqlHost(): string {
+  ensureEnvLoaded();
+  if (process.env.MYSQL_HOST) return resolveMysqlHost(process.env.MYSQL_HOST);
+  const dbUrl = process.env.DATABASE_URL || "";
+  if (dbUrl.startsWith("mysql://") || dbUrl.startsWith("mysql2://")) {
+    try {
+      return resolveMysqlHost(new URL(dbUrl).hostname || "127.0.0.1");
+    } catch {}
+  }
+  return "127.0.0.1";
+}
+
 function buildPoolConfig(): mysql.PoolOptions {
   ensureEnvLoaded();
 
   // Support either explicit MYSQL_* env vars or a mysql:// DATABASE_URL
   if (process.env.MYSQL_HOST || process.env.MYSQL_DATABASE) {
     return {
-      host: process.env.MYSQL_HOST || "127.0.0.1",
+      host: resolveMysqlHost(process.env.MYSQL_HOST || "127.0.0.1"),
       port: Number(process.env.MYSQL_PORT || 3306),
       user: process.env.MYSQL_USER || "root",
       password: process.env.MYSQL_PASSWORD || "",
@@ -87,7 +115,7 @@ function buildPoolConfig(): mysql.PoolOptions {
   if (dbUrl.startsWith("mysql://") || dbUrl.startsWith("mysql2://")) {
     const parsed = new URL(dbUrl);
     return {
-      host: parsed.hostname || "127.0.0.1",
+      host: resolveMysqlHost(parsed.hostname || "127.0.0.1"),
       port: Number(parsed.port || 3306),
       user: decodeURIComponent(parsed.username || ""),
       password: decodeURIComponent(parsed.password || ""),

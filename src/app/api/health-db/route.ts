@@ -1,7 +1,7 @@
 import fs from "fs";
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
-import { ensureEnvLoaded, getMysqlPool } from "@/lib/mysql-pool";
+import { ensureEnvLoaded, getMysqlPool, getResolvedMysqlHost } from "@/lib/mysql-pool";
 import { getUploadRoot } from "@/lib/file-storage";
 
 export const dynamic = "force-dynamic";
@@ -10,19 +10,26 @@ export async function GET() {
   const envSource = ensureEnvLoaded();
   const uploadDir = getUploadRoot();
   const uploadDirExists = fs.existsSync(uploadDir);
+  let uploadEntries: string[] = [];
+  if (uploadDirExists) {
+    try {
+      uploadEntries = fs.readdirSync(uploadDir).slice(0, 15);
+    } catch {}
+  }
 
   const info: Record<string, any> = {
     ok: false,
     envSource,
-    host: process.env.MYSQL_HOST || null,
+    configuredHost: process.env.MYSQL_HOST || null,
+    resolvedHost: getResolvedMysqlHost(),
     port: process.env.MYSQL_PORT || "3306",
     database: process.env.MYSQL_DATABASE || null,
     hasUser: Boolean(process.env.MYSQL_USER),
     hasPassword: Boolean(process.env.MYSQL_PASSWORD),
-    hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
     cwd: process.cwd(),
     uploadDir,
     uploadDirExists,
+    uploadEntries,
   };
 
   try {

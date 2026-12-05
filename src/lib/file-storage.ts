@@ -1,13 +1,60 @@
+import fsSync from "fs";
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import { ensureEnvLoaded } from "@/lib/mysql-pool";
 
+let cachedUploadRoot: string | null = null;
+
 export function getUploadRoot(): string {
-  ensureEnvLoaded();
-  if (process.env.UPLOAD_DIR && process.env.UPLOAD_DIR.trim()) {
-    return path.resolve(process.env.UPLOAD_DIR.trim());
+  if (cachedUploadRoot && fsSync.existsSync(cachedUploadRoot)) {
+    return cachedUploadRoot;
   }
-  return path.join(process.cwd(), "public", "uploads");
+  ensureEnvLoaded();
+
+  const candidates: string[] = [];
+  if (process.env.UPLOAD_DIR && process.env.UPLOAD_DIR.trim()) {
+    candidates.push(path.resolve(process.env.UPLOAD_DIR.trim()));
+  }
+
+  // Detect Hostinger account home directory (e.g. /home/u965540789)
+  const cwdMatch = process.cwd().match(/^(\/home\/[^/]+)/);
+  const homeDir = cwdMatch ? cwdMatch[1] : os.homedir();
+
+  if (homeDir) {
+    candidates.push(path.join(homeDir, "public_html", "rph-uploads"));
+    candidates.push(path.join(homeDir, "domains", "alrakib.com", "public_html", "rph-uploads"));
+    candidates.push(path.join(homeDir, "rph-uploads"));
+
+    // Also scan any domain folder under /home/u.../domains/*/public_html/rph-uploads
+    try {
+      const domainsDir = path.join(homeDir, "domains");
+      if (fsSync.existsSync(domainsDir)) {
+        for (const dom of fsSync.readdirSync(domainsDir)) {
+          candidates.push(path.join(domainsDir, dom, "public_html", "rph-uploads"));
+          candidates.push(path.join(domainsDir, dom, "rph-uploads"));
+        }
+      }
+    } catch {
+      // Ignore directory read errors
+    }
+  }
+
+  candidates.push(path.join(process.cwd(), "rph-uploads"));
+  candidates.push(path.join(process.cwd(), "public", "uploads"));
+
+  for (const dir of candidates) {
+    try {
+      if (fsSync.existsSync(dir) && fsSync.statSync(dir).isDirectory()) {
+        cachedUploadRoot = dir;
+        return dir;
+      }
+    } catch {
+      // Continue searching
+    }
+  }
+
+  return candidates[0] || path.join(process.cwd(), "public", "uploads");
 }
 
 function safeResolve(root: string, relPath: string): string {
