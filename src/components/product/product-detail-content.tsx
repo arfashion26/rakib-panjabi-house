@@ -835,9 +835,7 @@ export function ProductDetailContent({
                       <Zap className="mr-2 h-4.5 w-4.5 shrink-0 fill-current" />
                       <span className="truncate">
                         {isInStock
-                          ? locale === "bn"
-                            ? "অর্ডার করুন"
-                            : `${t("productDetail.buyNow")} · COD`
+                          ? t("productDetail.buyNow")
                           : t("productDetail.outOfStock")}
                       </span>
                     </Button>
@@ -879,62 +877,82 @@ export function ProductDetailContent({
                 </div>
               </div>
 
-              {/* Compact 2x2 Delivery & Trust Card */}
-              <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl border border-border/70 bg-muted/35 p-3.5 sm:grid-cols-2">
-                <div className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-2xs">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-text">
-                    <Truck className="h-4.5 w-4.5" />
+              {/* Refined 2x2 Delivery & Service Guarantee Grid */}
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-muted/40">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent shadow-2xs">
+                      <Truck className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold leading-tight text-foreground">
+                        {locale === "bn" ? "ঢাকার ভেতরে" : "Inside Dhaka"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {locale === "bn" ? "১–২ দিনে হোম ডেলিভারি" : "1–2 days delivery"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      {locale === "bn" ? "ঢাকার ভেতরে ডেলিভারি" : "Inside Dhaka Delivery"}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {locale === "bn" ? "৳৭০ · ১–২ কর্মদিবস" : "৳70 · 1–2 Business Days"}
-                    </p>
-                  </div>
+                  <span className="shrink-0 rounded-lg bg-accent px-2.5 py-1 text-xs font-extrabold text-accent-foreground">
+                    ৳70
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-2xs">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-text">
-                    <Truck className="h-4.5 w-4.5" />
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-muted/40">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent shadow-2xs">
+                      <Truck className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold leading-tight text-foreground">
+                        {locale === "bn" ? "ঢাকার বাইরে" : "Outside Dhaka"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {locale === "bn" ? "২–৪ দিনে সারা দেশে" : "2–4 days nationwide"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      {locale === "bn" ? "সারা বাংলাদেশে ডেলিভারি" : "Outside Dhaka Delivery"}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {locale === "bn" ? "৳১২০ · ২–৪ কর্মদিবস" : "৳120 · 2–4 Business Days"}
-                    </p>
-                  </div>
+                  <span className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-extrabold text-foreground">
+                    ৳120
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-2xs">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-text">
-                    <Banknote className="h-4.5 w-4.5" />
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-muted/40">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs">
+                      <Banknote className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold leading-tight text-foreground">
+                        {locale === "bn" ? "ক্যাশ অন ডেলিভারি" : "Cash on Delivery"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {locale === "bn" ? "পণ্য দেখে টাকা দিন" : "Pay when you receive"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      {locale === "bn" ? "নিরাপদ পেমেন্ট" : "Flexible Payment"}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Cash on Delivery · bKash · Nagad
-                    </p>
-                  </div>
+                  <span className="shrink-0 rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-700">
+                    {locale === "bn" ? "নিরাপদ" : "100% Safe"}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-card px-3 py-2.5 shadow-2xs">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-text">
-                    <RefreshCw className="h-4.5 w-4.5" />
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-muted/40">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent shadow-2xs">
+                      <ShieldCheck className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold leading-tight text-foreground">
+                        {locale === "bn" ? "সহজ এক্সচেঞ্জ" : "Easy Exchange"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {locale === "bn" ? "১০০% মান যাচাইকৃত" : "Quality guaranteed"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-foreground">
-                      {locale === "bn" ? "সহজ রিটার্ন ও এক্সচেঞ্জ" : "Easy 7-Day Exchange"}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {locale === "bn" ? "১০০% কোয়ালিটি যাচাইকৃত" : "100% Quality Inspected"}
-                    </p>
-                  </div>
+                  <span className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-[11px] font-bold text-foreground">
+                    {locale === "bn" ? "৭ দিন" : "7 Days"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -1244,9 +1262,7 @@ export function ProductDetailContent({
           >
             <Zap className="mr-1.5 h-4 w-4 fill-current" />
             {isInStock
-              ? locale === "bn"
-                ? "অর্ডার করুন"
-                : t("productDetail.buyNow")
+              ? t("productDetail.buyNow")
               : t("productDetail.outOfStock")}
           </Button>
         </div>
