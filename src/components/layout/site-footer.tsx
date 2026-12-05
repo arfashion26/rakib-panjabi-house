@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useLogoUrl } from "@/components/logo";
 import {
   Mail,
-  Phone,
   MapPin,
   Truck,
   ShieldCheck,
@@ -169,22 +168,11 @@ export function SiteFooter() {
                 />
               </div>
             </Link>
-            <p className="mb-4 max-w-sm text-xs leading-relaxed text-primary-foreground/70 sm:text-sm">
+            <p className="mb-5 max-w-sm text-xs leading-relaxed text-primary-foreground/70 sm:text-sm">
               {locale === "bn"
                 ? "মানসম্মত ব্যাগ, পাঞ্জাবি, ফ্যাশন ও নিত্যপ্রয়োজনীয় পণ্যের বিশ্বস্ত অনলাইন শপ — সেরা দামে দ্রুত হোম ডেলিভারি সারা বাংলাদেশে।"
                 : "Your trusted online destination for quality bags, Panjabis, fashion & everyday essentials — delivered fast across Bangladesh."}
             </p>
-
-            {/* Hotline Callout (WhatsApp is in the brand social row below — no duplicate) */}
-            <div className="mb-5 flex flex-wrap gap-2.5">
-              <a
-                href={`tel:${siteConfig.phone}`}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-accent-foreground shadow-sm transition-all hover:bg-accent/90"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                {siteConfig.phone}
-              </a>
-            </div>
 
             {/* Official Filled Brand Social Icons */}
             <div className="flex items-center gap-2.5">
