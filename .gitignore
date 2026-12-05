@@ -91,3 +91,9 @@ upload/
 .vercel.env.*
 scripts/vercel-env-migration.json
 !scripts/vercel-env-migrate.py
+
+# Secrets — NEVER commit
+scripts/.credentials.json
+scripts/vercel-env-migration.json
+.vercel.env.*
+.vercel/
