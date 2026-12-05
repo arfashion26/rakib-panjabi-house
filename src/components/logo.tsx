@@ -33,13 +33,16 @@ const VERSION_KEY = "logo_cache_version_v1";
 
 let cachedLogoUrl: string | null = null;
 let cachedVersion: number = 0;
+let hasFetchedThisSession: boolean = false;
 let fetchPromise: Promise<{ url: string; version: number }> | null = null;
 
 // Hydrate from localStorage on module load (client-side only)
 if (typeof window !== "undefined") {
   try {
     const stored = window.localStorage.getItem(CACHE_KEY);
-    if (stored) cachedLogoUrl = stored;
+    if (stored && stored !== "/logo.png" && stored !== "/logo.jpg") {
+      cachedLogoUrl = stored;
+    }
     const v = window.localStorage.getItem(VERSION_KEY);
     if (v) cachedVersion = parseInt(v, 10) || 0;
   } catch {
@@ -48,9 +51,10 @@ if (typeof window !== "undefined") {
 }
 
 async function fetchLogoUrl(currentVersion: number): Promise<{ url: string; version: number }> {
-  // If we have a cached URL and the version matches, return immediately.
-  if (cachedLogoUrl && cachedVersion === currentVersion) {
-    return { url: cachedLogoUrl, version: cachedVersion };
+  // Reuse in-memory URL only if we already fetched fresh from API in this page session
+  // and no version bump occurred since.
+  if (hasFetchedThisSession && cachedLogoUrl && cachedVersion === currentVersion) {
+    return { url: cachedLogoUrl, version: currentVersion };
   }
   // Otherwise fetch fresh. Dedupe concurrent fetches.
   if (fetchPromise) return fetchPromise;
@@ -61,18 +65,20 @@ async function fetchLogoUrl(currentVersion: number): Promise<{ url: string; vers
       const url = data?.logoUrl || "/logo.png";
       cachedLogoUrl = url;
       cachedVersion = currentVersion;
-      // Persist to localStorage so the next page load renders instantly
-      try {
-        window.localStorage.setItem(CACHE_KEY, url);
-        window.localStorage.setItem(VERSION_KEY, String(currentVersion));
-      } catch {
-        // ignore
+      hasFetchedThisSession = true;
+      // Persist real DB logo URLs to localStorage for instant paint on next reload
+      if (url && url !== "/logo.png" && url !== "/logo.jpg") {
+        try {
+          window.localStorage.setItem(CACHE_KEY, url);
+          window.localStorage.setItem(VERSION_KEY, String(currentVersion));
+        } catch {
+          // ignore
+        }
       }
       return { url, version: currentVersion };
     })
     .catch(() => {
-      const fallback = "/logo.png";
-      cachedLogoUrl = fallback;
+      const fallback = cachedLogoUrl || "/logo.png";
       return { url: fallback, version: currentVersion };
     })
     .finally(() => {
@@ -88,6 +94,7 @@ async function fetchLogoUrl(currentVersion: number): Promise<{ url: string; vers
 export function invalidateLogoCache() {
   cachedVersion += 1;
   cachedLogoUrl = null;
+  hasFetchedThisSession = false;
   fetchPromise = null;
   try {
     if (typeof window !== "undefined") {
