@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatPrice } from "@/lib/types";
 import { useLogoUrl } from "@/components/logo";
+import { siteConfig } from "@/lib/brand";
 import { toast } from "sonner";
 
 interface OrderItem {
@@ -1075,23 +1076,38 @@ function InvoiceDialog({ order, onClose }: { order: Order; onClose: () => void }
           ref={invoiceRef}
           className="invoice-sheet rounded-lg border border-border bg-white p-6 text-black"
         >
-          {/* Invoice header — logo centered at the top, brand + invoice
-              meta below it. */}
+          {/* Invoice header — logo at the far left, with the store
+              address + phone stacked under it. Invoice meta (Invoice
+              label, order number, date) sits on the right. */}
           <div className="border-b-2 border-black pb-4">
-            {/* Logo centered */}
-            <div className="flex justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={logoUrl}
-                alt="alrakib.com"
-                className="h-16 w-auto object-contain"
-              />
-            </div>
-            {/* Brand name (left) + invoice meta (right) */}
-            <div className="mt-3 flex items-start justify-between">
-              <h1 className="font-serif text-2xl font-bold tracking-tight">
-                alrakib.com
-              </h1>
+            <div className="flex items-start justify-between gap-6">
+              {/* Left: logo + store contact info */}
+              <div className="flex flex-col items-start">
+                <img
+                  src={logoUrl}
+                  alt="alrakib.com"
+                  className="h-16 w-auto object-contain"
+                />
+                {/* Brand name under the logo */}
+                <h1 className="mt-2 font-serif text-2xl font-bold tracking-tight">
+                  alrakib.com
+                </h1>
+                {/* Store address + phone (from siteConfig, single source of
+                    truth) so the customer can reach the store from the
+                    printed invoice. */}
+                <div className="mt-1 space-y-0.5 text-xs text-gray-700">
+                  <p className="flex items-start gap-1.5">
+                    <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-gray-500" />
+                    <span>{siteConfig.address}</span>
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Phone className="h-3 w-3 shrink-0 text-gray-500" />
+                    <span>{siteConfig.phone}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: invoice meta */}
               <div className="text-right">
                 <h2 className="text-lg font-bold uppercase tracking-wider">
                   Invoice
