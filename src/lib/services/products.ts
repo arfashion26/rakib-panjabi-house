@@ -264,44 +264,75 @@ export async function getProductBySlug(slug: string): Promise<{
   }
 
   const admin = createAdminClient();
-  const [sizesRes, colorsRes, imagesRes, reviewsRes, relatedRes, specsRes] = await Promise.all([
+  const [sizesRes, colorsRes, imagesRes, reviewsRes, relatedRes, specsRes, categoryRes] = await Promise.all([
     admin.from("product_sizes").select("*").eq("product_id", product.id).order("sort_order", { ascending: true }),
     admin.from("product_colors").select("*").eq("product_id", product.id),
     admin.from("product_images").select("*").eq("product_id", product.id).order("position", { ascending: true }),
     admin.from("reviews").select(`*, user:profiles(name, image)`).eq("product_id", product.id).eq("status", "APPROVED").order("created_at", { ascending: false }).limit(20),
     admin.from("products").select("*").eq("category_id", product.category_id).eq("status", "ACTIVE").neq("id", product.id).limit(4),
     admin.from("product_specifications").select("name, value").eq("product_id", product.id),
+    product.category_id
+      ? admin.from("categories").select("id, name, slug").eq("id", product.category_id).single()
+      : Promise.resolve({ data: null }),
   ]);
 
-  // Fetch specs for related products
-  const relatedWithVariants = await Promise.all(
-    (relatedRes.data || []).map(async (rp) => {
-      const [rSizes, rColors, rImages] = await Promise.all([
-        admin.from("product_sizes").select("*").eq("product_id", rp.id).order("sort_order", { ascending: true }),
-        admin.from("product_colors").select("*").eq("product_id", rp.id),
-        admin.from("product_images").select("*").eq("product_id", rp.id).order("position", { ascending: true }),
-      ]);
-      return {
-        ...rp,
-        sizes: rSizes.data || [],
-        colors: rColors.data || [],
-        images: rImages.data || [],
-        rating: 0,
-        review_count: 0,
-      };
-    })
-  );
+  // Batch-fetch variants & images for related products (3 queries instead of N*3)
+  const relatedRows = relatedRes.data || [];
+  let relatedWithVariants: any[] = [];
+  if (relatedRows.length > 0) {
+    const relIds = relatedRows.map((rp: any) => rp.id);
+    const [rSizesRes, rColorsRes, rImagesRes] = await Promise.all([
+      admin.from("product_sizes").select("*").in("product_id", relIds).order("sort_order", { ascending: true }),
+      admin.from("product_colors").select("*").in("product_id", relIds),
+      admin.from("product_images").select("*").in("product_id", relIds).order("position", { ascending: true }),
+    ]);
+
+    const rSizesMap = new Map<string, any[]>();
+    for (const s of rSizesRes.data || []) {
+      const list = rSizesMap.get(s.product_id) || [];
+      list.push(s);
+      rSizesMap.set(s.product_id, list);
+    }
+    const rColorsMap = new Map<string, any[]>();
+    for (const c of rColorsRes.data || []) {
+      const list = rColorsMap.get(c.product_id) || [];
+      list.push(c);
+      rColorsMap.set(c.product_id, list);
+    }
+    const rImagesMap = new Map<string, any[]>();
+    for (const img of rImagesRes.data || []) {
+      const list = rImagesMap.get(img.product_id) || [];
+      list.push(img);
+      rImagesMap.set(img.product_id, list);
+    }
+
+    relatedWithVariants = relatedRows.map((rp: any) => ({
+      ...rp,
+      sizes: rSizesMap.get(rp.id) || [],
+      colors: rColorsMap.get(rp.id) || [],
+      images: rImagesMap.get(rp.id) || [],
+      rating: 0,
+      review_count: 0,
+    }));
+  }
 
   return {
     product: {
       ...product,
+      category: categoryRes?.data
+        ? {
+            id: categoryRes.data.id,
+            name: categoryRes.data.name,
+            slug: categoryRes.data.slug,
+          }
+        : null,
       sizes: sizesRes.data || [],
       colors: colorsRes.data || [],
       specifications: (specsRes.data || []).map((s: any) => ({ key: s.name, value: s.value })),
     },
     images: (imagesRes.data as ProductImage[]) || [],
     reviews: (reviewsRes.data as Review[]) || [],
-    relatedProducts: relatedWithVariants || [],
+    relatedProducts: relatedWithVariants,
   };
 }
 
