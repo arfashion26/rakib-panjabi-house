@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Heart,
   ShoppingBag,
   Star,
@@ -85,7 +87,8 @@ interface RelatedProduct {
   is_best_seller?: boolean;
   is_new_arrival?: boolean;
   is_flash_sale?: boolean;
-  colors?: { name: string; hex_value: string }[];
+  sizes?: { size: string; stock: number }[];
+  colors?: { name: string; hex_value: string; stock?: number }[];
   images?: { url: string; is_primary: boolean }[];
   rating?: number;
   review_count?: number;
@@ -102,19 +105,74 @@ export function ProductDetailContent({
   reviews: any[];
   relatedProducts: RelatedProduct[];
 }) {
-  const { t } = useLanguage();
+  const router = useRouter();
+  const { t, locale } = useLanguage();
   const { formatPrice } = useCurrency();
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [selectedColor, setSelectedColor] = React.useState<string | null>(null);
   const [quantity, setQuantity] = React.useState(1);
   const [selectedImageIdx, setSelectedImageIdx] = React.useState(0);
+  const [attemptedSubmit, setAttemptedSubmit] = React.useState(false);
+
+  const colorSectionRef = React.useRef<HTMLDivElement | null>(null);
+  const sizeSectionRef = React.useRef<HTMLDivElement | null>(null);
 
   const addItem = useCart((s) => s.addItem);
+  const closeCart = useCart((s) => s.closeCart);
   const toggleWishlist = useWishlist((s) => s.toggle);
   const hasInWishlist = useWishlist((s) => s.has(product.id));
 
   const discount = calculateDiscount(product.price, product.discount_price ?? null);
   const finalPrice = product.discount_price ?? product.price;
+
+  const hasSizes = product.sizes.length > 0;
+  const hasColors = product.colors.length > 0;
+  const hasVariants = hasSizes || hasColors;
+
+  const isColorInStock = (color: ProductColor) =>
+    color.stock === undefined || color.stock > 0;
+
+  const hasAnySizeStock = !hasSizes || product.sizes.some((s) => s.stock > 0);
+  const hasAnyColorStock = !hasColors || product.colors.some((c) => isColorInStock(c));
+  const productLevelStock = product.stock ?? 0;
+
+  // Whether the product itself has any purchasable stock at all.
+  const productHasStock = hasVariants
+    ? hasAnySizeStock && hasAnyColorStock
+    : productLevelStock > 0;
+
+  const selectedSizeData = product.sizes.find((s) => s.size === selectedSize);
+  const selectedColorData = product.colors.find((c) => c.name === selectedColor);
+
+  const missingSize = hasSizes && !selectedSize;
+  const missingColor = hasColors && !selectedColor;
+  const hasMissingSelection = missingSize || missingColor;
+
+  // Whether the currently chosen options (if selected) are in stock.
+  const selectedVariantInStock =
+    (!selectedSizeData || selectedSizeData.stock > 0) &&
+    (!selectedColorData || isColorInStock(selectedColorData));
+
+  const isInStock = productHasStock && selectedVariantInStock;
+
+  function getMissingSelectionMessage() {
+    if (missingColor && missingSize) {
+      return locale === "bn"
+        ? "কার্টে যোগ বা অর্ডার করতে অনুগ্রহ করে কালার এবং সাইজ সিলেক্ট করুন"
+        : "Please select a color and size before adding to cart or ordering";
+    }
+    if (missingColor) {
+      return locale === "bn"
+        ? "কার্টে যোগ বা অর্ডার করতে অনুগ্রহ করে একটি কালার সিলেক্ট করুন"
+        : "Please select a color before adding to cart or ordering";
+    }
+    if (missingSize) {
+      return locale === "bn"
+        ? "কার্টে যোগ বা অর্ডার করতে অনুগ্রহ করে একটি সাইজ সিলেক্ট করুন"
+        : "Please select a size before adding to cart or ordering";
+    }
+    return "";
+  }
 
   const allImages = React.useMemo(() => {
     const urls: string[] = [];
@@ -128,15 +186,20 @@ export function ProductDetailContent({
     return urls.length > 0 ? urls : ["placeholder"];
   }, [dbImages, product.colors]);
 
-  function handleAddToCart() {
-    if (product.sizes.length > 1 && !selectedSize) {
-      toast.error(t("productDetail.selectSize"));
-      return;
+  function handleAddToCart(): boolean {
+    if (!isInStock) {
+      toast.error(t("productDetail.outOfStock"));
+      return false;
     }
-    if (product.colors.length > 1 && !selectedColor) {
-      toast.error(t("productDetail.selectColor"));
-      return;
+    if (hasMissingSelection) {
+      setAttemptedSubmit(true);
+      const msg = getMissingSelectionMessage();
+      toast.error(msg);
+      const targetRef = missingColor ? colorSectionRef : sizeSectionRef;
+      targetRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
     }
+    setAttemptedSubmit(false);
     addItem(
       {
         productId: product.id,
@@ -146,12 +209,19 @@ export function ProductDetailContent({
         price: product.price,
         discountPrice: product.discount_price ?? null,
         sku: product.sku,
-        selectedSize: selectedSize ?? (product.sizes[0]?.size || null),
-        selectedColor: selectedColor ?? (product.colors[0]?.name || null),
+        selectedSize: selectedSize ?? null,
+        selectedColor: selectedColor ?? null,
       },
       quantity
     );
     toast.success(t("productDetail.addedToCart").replace("{name}", product.name));
+    return true;
+  }
+
+  function handleBuyNow() {
+    if (!handleAddToCart()) return;
+    closeCart();
+    router.push("/checkout");
   }
 
   function handleWishlist() {
@@ -167,18 +237,6 @@ export function ProductDetailContent({
       toast.success(t("productDetail.shareLinkCopied"));
     }
   }
-
-  const selectedSizeData = product.sizes.find((s) => s.size === selectedSize);
-  const selectedColorData = product.colors.find((c) => c.name === selectedColor);
-  // Stock logic:
-  // - If product has sizes/colors: check selected variant stock
-  // - If product has NO sizes/colors: use product-level stock field
-  const hasVariants = product.sizes.length > 0 || product.colors.length > 0;
-  const productLevelStock = product.stock ?? 0;
-  const isInStock = hasVariants
-    ? (product.sizes.length === 0 || (selectedSizeData && selectedSizeData.stock > 0)) &&
-      (product.colors.length === 0 || (selectedColorData && selectedColorData.stock > 0))
-    : productLevelStock > 0;
 
   const customSpecs: Array<{ key: string; value: string }> = React.useMemo(() => {
     if (!product.specifications) return [];
@@ -350,47 +408,104 @@ export function ProductDetailContent({
 
           {/* Color selection */}
           {product.colors.length > 0 && (
-            <div className="mb-4">
-              <label className="mb-2 block text-sm font-medium">
-                {t("productDetail.color")}:{" "}
-                <span className="text-accent-text">{selectedColor ?? t("productDetail.selectPlaceholder")}</span>
-              </label>
-              <div className="flex gap-2">
-                {product.colors.map((color) => (
-                  <button
-                    key={color.id}
-                    onClick={() => setSelectedColor(color.name)}
+            <div
+              ref={colorSectionRef}
+              className={cn(
+                "mb-4 rounded-lg transition-colors",
+                attemptedSubmit && missingColor && "border border-red-400 bg-red-50/70 p-3"
+              )}
+            >
+              <div className="mb-2 flex items-center justify-between">
+                <label className="block text-sm font-medium">
+                  {t("productDetail.color")}:{" "}
+                  <span
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all",
-                      selectedColor === color.name
-                        ? "border-accent ring-2 ring-accent/20"
-                        : "border-border hover:border-accent/50"
+                      selectedColor
+                        ? "text-accent-text font-semibold"
+                        : attemptedSubmit && missingColor
+                        ? "text-red-600 font-semibold"
+                        : "text-accent-text"
                     )}
-                    title={color.name}
                   >
-                    <span className="h-6 w-6 rounded-full" style={{ backgroundColor: color.hex_value }} />
-                  </button>
-                ))}
+                    {selectedColor ?? t("productDetail.selectPlaceholder")}
+                  </span>
+                </label>
+                {attemptedSubmit && missingColor && (
+                  <span className="text-xs font-semibold text-red-600">
+                    {locale === "bn" ? "* সিলেক্ট করুন" : "* Required"}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.colors.map((color) => {
+                  const inStock = isColorInStock(color);
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      disabled={!inStock}
+                      onClick={() => setSelectedColor(color.name)}
+                      className={cn(
+                        "relative flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all",
+                        !inStock && "cursor-not-allowed border-border opacity-40",
+                        inStock && selectedColor === color.name
+                          ? "border-accent ring-2 ring-accent/20"
+                          : inStock && "border-border hover:border-accent/50"
+                      )}
+                      title={
+                        inStock
+                          ? color.name
+                          : `${color.name} (${t("productDetail.outOfStock")})`
+                      }
+                    >
+                      <span className="h-6 w-6 rounded-full" style={{ backgroundColor: color.hex_value }} />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
 
           {/* Size selection */}
           {product.sizes.length > 0 && (
-            <div className="mb-4">
-              <div className="mb-2 flex items-center justify-between">
+            <div
+              ref={sizeSectionRef}
+              className={cn(
+                "mb-4 rounded-lg transition-colors",
+                attemptedSubmit && missingSize && "border border-red-400 bg-red-50/70 p-3"
+              )}
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium">
                   {t("productDetail.size")}:{" "}
-                  <span className="text-accent-text">{selectedSize ?? t("productDetail.selectPlaceholder")}</span>
+                  <span
+                    className={cn(
+                      selectedSize
+                        ? "text-accent-text font-semibold"
+                        : attemptedSubmit && missingSize
+                        ? "text-red-600 font-semibold"
+                        : "text-accent-text"
+                    )}
+                  >
+                    {selectedSize ?? t("productDetail.selectPlaceholder")}
+                  </span>
                 </label>
-                <Link href="/size-guide" className="text-xs text-accent-text hover:underline">
-                  {t("productDetail.sizeGuide")}
-                </Link>
+                <div className="flex items-center gap-3">
+                  {attemptedSubmit && missingSize && (
+                    <span className="text-xs font-semibold text-red-600">
+                      {locale === "bn" ? "* সিলেক্ট করুন" : "* Required"}
+                    </span>
+                  )}
+                  <Link href="/size-guide" className="text-xs text-accent-text hover:underline">
+                    {t("productDetail.sizeGuide")}
+                  </Link>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => (
                   <button
                     key={size.id}
+                    type="button"
                     onClick={() => setSelectedSize(size.size)}
                     disabled={size.stock === 0}
                     className={cn(
@@ -412,8 +527,24 @@ export function ProductDetailContent({
             </div>
           )}
 
+          {/* Clear warning when required size/color has not been selected yet */}
+          {isInStock && hasMissingSelection && (
+            <div
+              role="alert"
+              className={cn(
+                "mt-2 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium sm:text-sm",
+                attemptedSubmit
+                  ? "border-red-300 bg-red-50 text-red-700"
+                  : "border-amber-300 bg-amber-50 text-amber-900"
+              )}
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{getMissingSelectionMessage()}</span>
+            </div>
+          )}
+
           {/* Quantity + Actions — stack on mobile, row on desktop */}
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
             {/* Quantity */}
             <div className="flex items-center justify-center rounded-lg border border-border sm:justify-start">
               <Button
@@ -439,7 +570,10 @@ export function ProductDetailContent({
             {/* Add to cart — full width on mobile */}
             <Button
               size="lg"
-              className="flex-1"
+              className={cn(
+                "flex-1",
+                isInStock && hasMissingSelection && "opacity-75"
+              )}
               onClick={handleAddToCart}
               disabled={!isInStock}
             >
@@ -467,8 +601,11 @@ export function ProductDetailContent({
           <Button
             size="lg"
             variant="secondary"
-            className="mt-2 w-full bg-accent text-accent-foreground hover:bg-accent/90"
-            onClick={() => { handleAddToCart(); window.location.href = "/checkout"; }}
+            className={cn(
+              "mt-2 w-full bg-accent text-accent-foreground hover:bg-accent/90",
+              isInStock && hasMissingSelection && "opacity-75"
+            )}
+            onClick={handleBuyNow}
             disabled={!isInStock}
           >
             {t("productDetail.buyNow")}

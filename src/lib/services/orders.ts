@@ -222,6 +222,110 @@ export async function placeOrder(data: {
       };
     }
 
+    const admin = createAdminClient();
+
+    // Step 0: Server-side variant validation — block orders where a product
+    // has sizes or colors configured in DB but the customer didn't select them
+    // (also catches stale carts left over in localStorage).
+    if (!data.giftCard && data.items.length > 0) {
+      const productIds = Array.from(
+        new Set(
+          data.items
+            .map((i) => i.productId)
+            .filter((id) => Boolean(id) && id !== "gift-card")
+        )
+      );
+
+      if (productIds.length > 0) {
+        const [sizesRes, colorsRes] = await Promise.all([
+          admin
+            .from("product_sizes")
+            .select("product_id, size, stock")
+            .in("product_id", productIds),
+          admin
+            .from("product_colors")
+            .select("product_id, name, stock")
+            .in("product_id", productIds),
+        ]);
+
+        const sizesByProduct = new Map<
+          string,
+          Array<{ size: string; stock: number }>
+        >();
+        for (const row of sizesRes.data || []) {
+          const list = sizesByProduct.get(row.product_id) || [];
+          list.push({ size: row.size, stock: row.stock });
+          sizesByProduct.set(row.product_id, list);
+        }
+
+        const colorsByProduct = new Map<
+          string,
+          Array<{ name: string; stock: number }>
+        >();
+        for (const row of colorsRes.data || []) {
+          const list = colorsByProduct.get(row.product_id) || [];
+          list.push({ name: row.name, stock: row.stock });
+          colorsByProduct.set(row.product_id, list);
+        }
+
+        for (const item of data.items) {
+          if (!item.productId || item.productId === "gift-card") continue;
+          const prodSizes = sizesByProduct.get(item.productId) || [];
+          const prodColors = colorsByProduct.get(item.productId) || [];
+
+          const missingSize = prodSizes.length > 0 && !item.selectedSize;
+          const missingColor = prodColors.length > 0 && !item.selectedColor;
+
+          if (missingSize && missingColor) {
+            return {
+              success: false,
+              error: `Please select a size and color for "${item.name}" before ordering.`,
+            };
+          }
+          if (missingSize) {
+            return {
+              success: false,
+              error: `Please select a size for "${item.name}" before ordering.`,
+            };
+          }
+          if (missingColor) {
+            return {
+              success: false,
+              error: `Please select a color for "${item.name}" before ordering.`,
+            };
+          }
+
+          if (prodSizes.length > 0 && item.selectedSize) {
+            const matchedSize = prodSizes.find(
+              (s) => s.size === item.selectedSize
+            );
+            if (!matchedSize || matchedSize.stock <= 0) {
+              return {
+                success: false,
+                error: `Selected size (${item.selectedSize}) for "${item.name}" is out of stock.`,
+              };
+            }
+          }
+
+          if (prodColors.length > 0 && item.selectedColor) {
+            const matchedColor = prodColors.find(
+              (c) => c.name === item.selectedColor
+            );
+            if (
+              !matchedColor ||
+              (typeof matchedColor.stock === "number" &&
+                matchedColor.stock <= 0)
+            ) {
+              return {
+                success: false,
+                error: `Selected color (${item.selectedColor}) for "${item.name}" is out of stock.`,
+              };
+            }
+          }
+        }
+      }
+    }
+
     // Step 1: Find or create user
     const userResult = await findOrCreateUserByPhone(data.name, data.phone);
 
@@ -240,7 +344,6 @@ export async function placeOrder(data: {
     const isNewUser = userResult.isNewUser;
 
     // Step 2: Create the order
-    const admin = createAdminClient();
     const shippingAddressJson = JSON.stringify({
       name: data.name,
       phone: data.phone,
