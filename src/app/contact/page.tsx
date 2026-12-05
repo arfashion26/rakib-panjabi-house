@@ -82,7 +82,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">{t("contact.visitUs")}</p>
-                    <p className="text-sm text-muted-foreground">Shop no- 78, Mukjoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216</p>
+                    <p className="text-sm text-muted-foreground">Shop no- 78, Muktijoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216</p>
                     <p className="mt-1 text-xs text-muted-foreground">{t("contact.visitStoreName")}</p>
                   </div>
                 </div>

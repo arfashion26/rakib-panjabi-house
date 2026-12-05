@@ -59,7 +59,7 @@ export const PAGE_INFO: Record<PageSlug, PageInfo> = {
     description: "Contact information and contact form",
     defaultMetaTitle: "Contact Us | alrakib.com — Get in Touch",
     defaultMetaDescription:
-      "Contact alrakib.com for any questions about products, orders, or inquiries. Email: info@alrakib.com, Phone: +880 1716-243949. Shop no-78, Mukjoddha Super Market, Mirpur-1, Dhaka.",
+      "Contact alrakib.com for any questions about products, orders, or inquiries. Email: info@alrakib.com, Phone: +880 1716-243949. Shop no-78, Muktijoddha Super Market, Mirpur-1, Dhaka.",
   },
   faq: {
     title: "FAQ",

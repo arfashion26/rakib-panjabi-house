@@ -14,7 +14,7 @@ export const siteConfig = {
   email: "info@alrakib.com",
   phone: "+880 1716-243949",
   whatsapp: "+880 1716-243949",
-  address: "Shop no- 78, Mukjoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216",
+  address: "Shop no- 78, Muktijoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216",
   social: {
     facebook: "https://www.facebook.com/Alrakibfashionhouse/",
     instagram: "https://www.instagram.com/alrakibpunjabihouse/",

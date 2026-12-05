@@ -35,7 +35,7 @@ export default function AdminSettingsPage() {
     contact_email: "info@alrakib.com",
     contact_phone: "+880 1716-243949",
     whatsapp_number: "+880 1716-243949",
-    address: "Shop no- 78, Mukjoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216",
+    address: "Shop no- 78, Muktijoddha Super Market, 3rd Floor, Mirpur-1, Dhaka-1216",
     facebook_url: "https://www.facebook.com/Alrakibfashionhouse/",
     instagram_url: "https://www.instagram.com/alrakibpunjabihouse/",
     youtube_url: "https://www.youtube.com/@Al-RakibFashionHouse",
