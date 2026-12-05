@@ -283,43 +283,43 @@ export function SiteFooter() {
               {locale === "bn" ? "যোগাযোগ ও পেমেন্ট" : "Contact & Payment"}
             </h3>
 
-            <div className="space-y-2.5 text-xs text-primary-foreground/75">
+            <div className="space-y-3 text-sm text-primary-foreground/80">
               <p className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <MapPin className="mt-0.5 h-4.5 w-4.5 shrink-0 text-accent" />
                 <span className="leading-relaxed">{siteConfig.address}</span>
               </p>
               <a
                 href={`mailto:${siteConfig.email}`}
                 className="flex items-center gap-2.5 transition-colors hover:text-accent"
               >
-                <Mail className="h-4 w-4 shrink-0 text-accent" />
+                <Mail className="h-4.5 w-4.5 shrink-0 text-accent" />
                 <span>{siteConfig.email}</span>
               </a>
               <p className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 shrink-0 text-accent" />
+                <Clock className="h-4.5 w-4.5 shrink-0 text-accent" />
                 <span className="font-semibold text-accent">
                   {locale === "bn" ? "সবসময় খোলা (২৪/৭)" : "Always Open (24/7)"}
                 </span>
               </p>
             </div>
 
-            {/* Compact Payment Methods Strip */}
-            <div className="mt-4 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-2.5">
-              <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground/60">
-                <CreditCard className="h-3 w-3 text-accent" />
+            {/* Payment Methods Strip */}
+            <div className="mt-5 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-3.5">
+              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary-foreground/70">
+                <CreditCard className="h-3.5 w-3.5 text-accent" />
                 {locale === "bn" ? "পেমেন্ট মাধ্যম" : "We Accept"}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                <span className="rounded bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground">
                   Cash on Delivery
                 </span>
-                <span className="rounded bg-[#E2136E] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-md bg-[#E2136E] px-2.5 py-1 text-xs font-bold text-white">
                   bKash
                 </span>
-                <span className="rounded bg-[#F6921E] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-md bg-[#F6921E] px-2.5 py-1 text-xs font-bold text-white">
                   Nagad
                 </span>
-                <span className="rounded bg-[#8C3494] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-md bg-[#8C3494] px-2.5 py-1 text-xs font-bold text-white">
                   Rocket
                 </span>
               </div>
