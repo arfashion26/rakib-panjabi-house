@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Truck,
   CreditCard,
   Lock,
@@ -14,6 +15,7 @@ import {
   User,
   Phone,
   CheckCircle2,
+  ShieldCheck,
   Tag,
   X,
   Gift,
@@ -272,8 +274,17 @@ export default function CheckoutPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       // Toast the first problem so it is noticeable even if the field is
-      // off-screen, plus the inline red hints pin each issue in place.
-      toast.error(nextErrors.name || nextErrors.phone || nextErrors.address || "");
+      // off-screen, plus focus and scroll to the first invalid field.
+      const firstKey = (nextErrors.name ? "name" : nextErrors.phone ? "phone" : "address") as
+        | "name"
+        | "phone"
+        | "address";
+      toast.error(nextErrors[firstKey] || "");
+      const el = document.getElementById(firstKey);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus();
+      }
       return false;
     }
     return true;
@@ -365,34 +376,40 @@ export default function CheckoutPage() {
 
   const isGiftCard = !!giftCardOrder;
 
+  const totalItemCount = isGiftCard
+    ? 1
+    : items.reduce((sum, item) => sum + item.quantity, 0);
+
   return (
-    <Container className="py-8">
+    <Container className="py-6 sm:py-10">
       {/* Breadcrumb */}
-      <nav className="mb-6 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-accent-text">
+      <nav className="mb-5 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Link href="/" className="transition-colors hover:text-accent-text">
           {t("common.home")}
         </Link>
-        <span className="mx-1">/</span>
+        <span>/</span>
         {isGiftCard ? (
-          <Link href="/gift-cards" className="hover:text-accent-text">
+          <Link href="/gift-cards" className="transition-colors hover:text-accent-text">
             {t("giftCards.title")}
           </Link>
         ) : (
-          <Link href="/cart" className="hover:text-accent-text">
+          <Link href="/cart" className="transition-colors hover:text-accent-text">
             {t("common.cart")}
           </Link>
         )}
-        <span className="mx-1">/</span>
-        <span className="text-foreground">{t("checkout.title")}</span>
+        <span>/</span>
+        <span className="font-medium text-foreground">{t("checkout.title")}</span>
       </nav>
 
       {/* Gift card banner */}
       {isGiftCard && (
-        <div className="mb-6 rounded-lg border border-accent/30 bg-accent/5 p-4">
+        <div className="mb-6 rounded-2xl border border-accent/30 bg-accent/5 p-4 shadow-xs">
           <div className="flex items-start gap-3">
-            <Gift className="h-5 w-5 shrink-0 text-accent-text" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-text">
+              <Gift className="h-5 w-5" />
+            </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-accent-text">
+              <p className="text-sm font-semibold text-accent-text">
                 {locale === "bn" ? "গিফট কার্ড অর্ডার" : "Gift Card Order"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -402,6 +419,7 @@ export default function CheckoutPage() {
               </p>
             </div>
             <button
+              type="button"
               onClick={() => {
                 if (confirm(locale === "bn" ? "গিফট কার্ড অর্ডার বাতিল করবেন?" : "Cancel gift card order?")) {
                   sessionStorage.removeItem("giftCardOrder");
@@ -409,7 +427,7 @@ export default function CheckoutPage() {
                   router.push("/gift-cards");
                 }
               }}
-              className="text-xs text-muted-foreground hover:text-red-500"
+              className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600"
             >
               {locale === "bn" ? "বাতিল" : "Cancel"}
             </button>
@@ -417,82 +435,132 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <h1 className="mb-8 font-serif text-3xl font-medium tracking-tight md:text-4xl">
-        {t("checkout.title")}
-      </h1>
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">
+            {t("checkout.title")}
+          </h1>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+            {locale === "bn"
+              ? "মাত্র ২টি সহজ ধাপে তথ্য দিয়ে আপনার অর্ডার কনফার্ম করুন"
+              : "Fill in your details below to confirm your order in 2 quick steps"}
+          </p>
+        </div>
+        <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>{locale === "bn" ? "নিরাপদ চেকআউট" : "Secure Checkout"}</span>
+        </div>
+      </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
-        {/* Form */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_410px] lg:gap-8">
+        {/* Left Column: Step 1 & Step 2 */}
         <div className="space-y-6">
-          {/* Delivery Information */}
-          <div className="rounded-lg border border-border/60 bg-card p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-serif text-xl font-medium">
-              <MapPin className="h-5 w-5" />
-              {t("checkout.deliveryInfo")}
-            </h2>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">{t("checkout.fullName")} *</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="name"
-                    placeholder={locale === "bn" ? "আপনার পুরো নাম" : "Your full name"}
-                    value={form.name}
-                    onChange={(e) => updateField("name", e.target.value)}
-                    className={cn(
-                      "pl-10",
-                      errors.name &&
-                        "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/30"
-                    )}
-                    required
-                    aria-invalid={!!errors.name}
-                  />
+          {/* Step 1: Delivery Information */}
+          <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-7">
+            <div className="mb-5 flex items-start gap-3 border-b border-border/60 pb-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground shadow-xs">
+                1
+              </span>
+              <div>
+                <h2 className="flex items-center gap-2 font-serif text-lg font-semibold sm:text-xl">
+                  <MapPin className="h-4 w-4 text-accent-text" />
+                  {t("checkout.deliveryInfo")}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {locale === "bn"
+                    ? "অর্ডার ডেলিভারি ও কনফার্মেশনের জন্য সঠিক তথ্য দিন"
+                    : "Enter accurate contact & address details for smooth delivery"}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              {/* Name + Phone side-by-side on sm+ */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-sm font-medium">
+                    {t("checkout.fullName")} <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="name"
+                      autoComplete="name"
+                      placeholder={locale === "bn" ? "আপনার পুরো নাম লিখুন" : "Enter your full name"}
+                      value={form.name}
+                      onChange={(e) => updateField("name", e.target.value)}
+                      className={cn(
+                        "h-11 rounded-xl pl-10 text-sm transition-colors",
+                        errors.name
+                          ? "border-red-500 bg-red-50/30 focus-visible:border-red-500 focus-visible:ring-red-500/25"
+                          : "focus-visible:border-accent focus-visible:ring-accent/25"
+                      )}
+                      required
+                      aria-invalid={!!errors.name}
+                    />
+                  </div>
+                  {errors.name && (
+                    <p className="flex items-center gap-1 text-xs font-medium text-red-600">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.name}</span>
+                    </p>
+                  )}
                 </div>
-                {errors.name && (
-                  <p className="text-xs font-medium text-red-500">
-                    {errors.name}
-                  </p>
-                )}
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="phone" className="text-sm font-medium">
+                    {t("checkout.phoneNumber")} <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative">
+                    <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="017XXXXXXXX"
+                      value={form.phone}
+                      onChange={(e) => updateField("phone", e.target.value)}
+                      className={cn(
+                        "h-11 rounded-xl pl-10 text-sm transition-colors",
+                        errors.phone
+                          ? "border-red-500 bg-red-50/30 focus-visible:border-red-500 focus-visible:ring-red-500/25"
+                          : "focus-visible:border-accent focus-visible:ring-accent/25"
+                      )}
+                      required
+                      aria-invalid={!!errors.phone}
+                    />
+                  </div>
+                  {errors.phone ? (
+                    <p className="flex items-center gap-1 text-xs font-medium text-red-600">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.phone}</span>
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground">
+                      {locale === "bn"
+                        ? "১১ ডিজিটের সচল মোবাইল নাম্বার দিন"
+                        : "Enter an active 11-digit mobile number"}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="phone">{t("checkout.phoneNumber")} *</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="+880 1716-243949"
-                    value={form.phone}
-                    onChange={(e) => updateField("phone", e.target.value)}
-                    className={cn(
-                      "pl-10",
-                      errors.phone &&
-                        "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/30"
-                    )}
-                    required
-                    aria-invalid={!!errors.phone}
-                  />
-                </div>
-                {errors.phone && (
-                  <p className="text-xs font-medium text-red-500">
-                    {errors.phone}
-                  </p>
-                )}
-              </div>
-
-              {/* Hide address for gift card orders (digital delivery) */}
+              {/* Hide address & area for gift card orders (digital delivery) */}
               {!isGiftCard && (
                 <>
-                  <div className="space-y-2">
-                    <Label htmlFor="address">{t("checkout.deliveryAddress")} *</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="address" className="text-sm font-medium">
+                      {t("checkout.deliveryAddress")} <span className="text-red-500">*</span>
+                    </Label>
                     <textarea
                       id="address"
+                      autoComplete="street-address"
                       placeholder={
                         locale === "bn"
-                          ? "বাড়ি #, রোড #, ব্লক, এরিয়া, থানা"
-                          : "House #, Road #, Block, Area, Thana"
+                          ? "বাড়ি নং, রোড নং, ব্লক/এলাকা, থানা, জেলা"
+                          : "House #, Road #, Block/Area, Thana, District"
                       }
                       value={form.address}
                       onChange={(e) => updateField("address", e.target.value)}
@@ -500,182 +568,233 @@ export default function CheckoutPage() {
                       required
                       aria-invalid={!!errors.address}
                       className={cn(
-                        "w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30",
+                        "w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-2",
                         errors.address
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500/30"
-                          : "border-input"
+                          ? "border-red-500 bg-red-50/30 focus:border-red-500 focus:ring-red-500/25"
+                          : "border-input focus:border-accent focus:ring-accent/25"
                       )}
                     />
                     {errors.address && (
-                      <p className="text-xs font-medium text-red-500">
-                        {errors.address}
+                      <p className="flex items-center gap-1 text-xs font-medium text-red-600">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{errors.address}</span>
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label>{t("checkout.deliveryArea")} *</Label>
+                    <Label className="text-sm font-medium">
+                      {t("checkout.deliveryArea")} <span className="text-red-500">*</span>
+                    </Label>
                     <RadioGroup
                       value={form.area}
                       onValueChange={(v) => updateField("area", v as "inside_dhaka" | "outside_dhaka")}
-                      className="grid grid-cols-2 gap-3"
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
                     >
                       <label
+                        htmlFor="inside_dhaka"
                         className={cn(
-                          "flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors",
+                          "flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition-all",
                           form.area === "inside_dhaka"
-                            ? "border-accent bg-accent/5"
-                            : "border-border hover:border-accent/50"
+                            ? "border-accent bg-accent/10 ring-2 ring-accent/20"
+                            : "border-border bg-background hover:border-accent/60 hover:bg-muted/30"
                         )}
                       >
-                        <RadioGroupItem value="inside_dhaka" id="inside_dhaka" />
-                        <div>
-                          <div className="text-sm font-medium">{t("checkout.insideDhaka")}</div>
-                          <div className="text-xs text-muted-foreground">
-                            COD: ৳{COD_CHARGES.inside_dhaka} · {t("checkout.deliveryInsideDhaka")}
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem value="inside_dhaka" id="inside_dhaka" />
+                          <div>
+                            <div className="text-sm font-semibold text-foreground">
+                              {t("checkout.insideDhaka")}
+                            </div>
+                            <div className="mt-0.5 text-xs text-muted-foreground">
+                              {t("checkout.deliveryInsideDhaka")}
+                            </div>
                           </div>
                         </div>
+                        <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary tabular-nums">
+                          ৳{COD_CHARGES.inside_dhaka}
+                        </span>
                       </label>
+
                       <label
+                        htmlFor="outside_dhaka"
                         className={cn(
-                          "flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors",
+                          "flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition-all",
                           form.area === "outside_dhaka"
-                            ? "border-accent bg-accent/5"
-                            : "border-border hover:border-accent/50"
+                            ? "border-accent bg-accent/10 ring-2 ring-accent/20"
+                            : "border-border bg-background hover:border-accent/60 hover:bg-muted/30"
                         )}
                       >
-                        <RadioGroupItem value="outside_dhaka" id="outside_dhaka" />
-                        <div>
-                          <div className="text-sm font-medium">{t("checkout.outsideDhaka")}</div>
-                          <div className="text-xs text-muted-foreground">
-                            COD: ৳{COD_CHARGES.outside_dhaka} · {t("checkout.deliveryOutsideDhaka")}
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem value="outside_dhaka" id="outside_dhaka" />
+                          <div>
+                            <div className="text-sm font-semibold text-foreground">
+                              {t("checkout.outsideDhaka")}
+                            </div>
+                            <div className="mt-0.5 text-xs text-muted-foreground">
+                              {t("checkout.deliveryOutsideDhaka")}
+                            </div>
                           </div>
                         </div>
+                        <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary tabular-nums">
+                          ৳{COD_CHARGES.outside_dhaka}
+                        </span>
                       </label>
                     </RadioGroup>
                   </div>
                 </>
               )}
 
-              <div className="space-y-2">
-                <Label htmlFor="note">{t("checkout.orderNote")}</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="note" className="text-sm font-medium">
+                  {t("checkout.orderNote")}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({locale === "bn" ? "ঐচ্ছিক" : "Optional"})
+                  </span>
+                </Label>
                 <textarea
                   id="note"
                   placeholder={t("checkout.orderNotePlaceholder")}
                   value={form.note}
                   onChange={(e) => updateField("note", e.target.value)}
                   rows={2}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+                  className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
                 />
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Payment Method */}
-          <div className="rounded-lg border border-border/60 bg-card p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-serif text-xl font-medium">
-              <CreditCard className="h-5 w-5" />
-              {t("checkout.paymentMethod")}
-            </h2>
+          {/* Step 2: Payment Method */}
+          <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-7">
+            <div className="mb-5 flex items-start gap-3 border-b border-border/60 pb-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground shadow-xs">
+                2
+              </span>
+              <div>
+                <h2 className="flex items-center gap-2 font-serif text-lg font-semibold sm:text-xl">
+                  <CreditCard className="h-4 w-4 text-accent-text" />
+                  {t("checkout.paymentMethod")}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {locale === "bn"
+                    ? "আপনার সুবিধামতো পেমেন্ট মাধ্যম নির্বাচন করুন"
+                    : "Choose how you would like to pay for your order"}
+                </p>
+              </div>
+            </div>
+
             <RadioGroup
               value={form.payment}
               onValueChange={(v) => updateField("payment", v)}
               className="space-y-3"
             >
-              {paymentMethods.filter((m) => m.enabled).map((method) => (
-                <label
-                  key={method.id}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-lg border p-4 transition-colors",
-                    form.payment === method.id
-                      ? "border-accent bg-accent/5"
-                      : "border-border hover:border-accent/50"
-                  )}
-                >
-                  <RadioGroupItem value={method.id} id={method.id} />
-                  <span className="text-2xl">{method.icon}</span>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">
-                        {locale === "bn" ? method.nameBn : method.name}
-                      </span>
-                      {method.recommended && (
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700">
-                          {t("checkout.recommended")}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {locale === "bn" ? method.descBn : method.desc}
-                    </div>
-                    {method.id === "cod" && !isGiftCard && (
-                      <div className="mt-1 text-xs text-orange-600">
-                        + ৳{COD_CHARGES[form.area]} {t("checkout.codCharge")}
-                      </div>
+              {paymentMethods.filter((m) => m.enabled).map((method) => {
+                const isSelected = form.payment === method.id;
+                return (
+                  <label
+                    key={method.id}
+                    htmlFor={method.id}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-3.5 rounded-xl border p-4 transition-all",
+                      isSelected
+                        ? "border-accent bg-accent/10 ring-2 ring-accent/20"
+                        : "border-border bg-background hover:border-accent/60 hover:bg-muted/30"
                     )}
-                  </div>
-                </label>
-              ))}
+                  >
+                    <RadioGroupItem value={method.id} id={method.id} />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-xl">
+                      {method.icon}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {locale === "bn" ? method.nameBn : method.name}
+                        </span>
+                        {method.recommended && (
+                          <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-[10px] font-semibold text-green-700">
+                            {t("checkout.recommended")}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">
+                        {locale === "bn" ? method.descBn : method.desc}
+                      </div>
+                    </div>
+                    {method.id === "cod" && !isGiftCard && !freeShipping && (
+                      <span className="shrink-0 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 tabular-nums">
+                        +৳{COD_CHARGES[form.area]}
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
             </RadioGroup>
 
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-              <Lock className="h-4 w-4 shrink-0" />
+            <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-muted/50 px-3.5 py-2.5 text-xs text-muted-foreground">
+              <Lock className="h-4 w-4 shrink-0 text-green-600" />
               <span>{t("checkout.securePayment")}</span>
             </div>
-          </div>
+          </section>
 
           {/* Place order button (mobile) */}
-          <Button
-            onClick={placeOrderHandler}
-            disabled={processing}
-            size="lg"
-            className="w-full bg-accent text-accent-foreground hover:bg-accent/90 lg:hidden"
-          >
-            {processing ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("checkout.processing")}
-              </>
-            ) : (
-              <>
-                <Lock className="mr-2 h-4 w-4" />
-                {t("checkout.placeOrder")} — {formatPrice(total)}
-              </>
-            )}
-          </Button>
+          <div className="space-y-3 lg:hidden">
+            <Button
+              onClick={placeOrderHandler}
+              disabled={processing}
+              size="lg"
+              className="h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground shadow-md transition-all hover:bg-accent/90 hover:shadow-lg active:scale-[0.99]"
+            >
+              {processing ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t("checkout.processing")}
+                </>
+              ) : (
+                <>
+                  <Lock className="mr-2 h-4 w-4" />
+                  {t("checkout.placeOrder")} — {formatPrice(total)}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
 
-          {/* WhatsApp help — directly under the Place Order button (mobile) */}
-          <div className="lg:hidden">
+            {/* WhatsApp help — directly under the Place Order button (mobile) */}
             <CheckoutWhatsAppHelp />
           </div>
         </div>
 
-        {/* Order summary */}
-        <aside className="lg:sticky lg:top-32 lg:h-fit">
-          <div className="rounded-lg border border-border/60 bg-card p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-serif text-xl font-medium">
-              <ShoppingBag className="h-5 w-5" />
-              {t("checkout.orderSummary")}
-            </h2>
+        {/* Right Column: Order Summary */}
+        <aside className="lg:sticky lg:top-28 lg:h-fit">
+          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3.5">
+              <h2 className="flex items-center gap-2 font-serif text-lg font-semibold sm:text-xl">
+                <ShoppingBag className="h-4 w-4 text-accent-text" />
+                {t("checkout.orderSummary")}
+              </h2>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                {totalItemCount}{" "}
+                {locale === "bn" ? "টি আইটেম" : totalItemCount === 1 ? "item" : "items"}
+              </span>
+            </div>
 
             {/* Items */}
-            <div className="mb-4 max-h-64 space-y-3 overflow-y-auto scrollbar-elegant">
+            <div className="mb-4 max-h-64 space-y-3 overflow-y-auto pr-1 scrollbar-elegant">
               {isGiftCard ? (
-                <div className="flex gap-3">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-accent/30 to-accent/10">
+                <div className="flex items-center gap-3 rounded-xl bg-muted/30 p-2.5">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-accent/30 to-accent/10">
                     <div className="flex h-full w-full items-center justify-center">
                       <Gift className="h-6 w-6 text-accent-text" />
                     </div>
                   </div>
-                  <div className="flex flex-1 flex-col justify-center">
-                    <p className="text-sm font-medium">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">
                       {locale === "bn" ? "গিফট কার্ড" : "Gift Card"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground">
                       {giftCardOrder!.recipientName} ({giftCardOrder!.recipientEmail})
                     </p>
                   </div>
-                  <span className="self-center text-sm font-medium">
+                  <span className="shrink-0 text-sm font-semibold tabular-nums">
                     {formatPrice(giftCardOrder!.amount)}
                   </span>
                 </div>
@@ -684,9 +803,12 @@ export default function CheckoutPage() {
                   const price = item.discountPrice ?? item.price;
                   const key = `${item.productId}-${item.selectedSize}-${item.selectedColor}-${idx}`;
                   return (
-                    <div key={key} className="flex gap-3">
+                    <div
+                      key={key}
+                      className="flex items-center gap-3 rounded-xl border border-border/50 bg-background/60 p-2.5"
+                    >
                       <div
-                        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-muted"
+                        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border/50 bg-muted"
                         style={{
                           background: item.image
                             ? `url(${item.image}) center/cover`
@@ -700,21 +822,30 @@ export default function CheckoutPage() {
                             </span>
                           </div>
                         )}
-                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                        <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-xs">
                           {item.quantity}
                         </span>
                       </div>
-                      <div className="flex flex-1 flex-col justify-center">
-                        <p className="line-clamp-1 text-sm font-medium">{item.name}</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-1 text-sm font-medium text-foreground">
+                          {item.name}
+                        </p>
                         {(item.selectedSize || item.selectedColor) && (
-                          <p className="text-xs text-muted-foreground">
-                            {item.selectedSize && `${t("productDetail.size")}: ${item.selectedSize}`}
-                            {item.selectedSize && item.selectedColor && " · "}
-                            {item.selectedColor && `${t("productDetail.color")}: ${item.selectedColor}`}
-                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {item.selectedSize && (
+                              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                {t("productDetail.size")}: {item.selectedSize}
+                              </span>
+                            )}
+                            {item.selectedColor && (
+                              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                {t("productDetail.color")}: {item.selectedColor}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
-                      <span className="self-center text-sm font-medium">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums">
                         {formatPrice(price * item.quantity)}
                       </span>
                     </div>
@@ -727,19 +858,25 @@ export default function CheckoutPage() {
 
             {/* Coupon section */}
             <div className="mb-4">
-              <label className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-                <Tag className="h-3.5 w-3.5" />
+              <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Tag className="h-3.5 w-3.5 text-accent-text" />
                 {t("cartPage.promoCode")}
               </label>
               {couponData ? (
-                <div className="flex items-center justify-between rounded-md border border-accent/30 bg-accent/10 px-3 py-2">
+                <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50/70 px-3.5 py-2.5">
                   <div>
-                    <p className="text-sm font-medium text-accent-text">{couponData.code}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm font-semibold text-green-800">{couponData.code}</p>
+                    <p className="text-xs text-green-700">
                       {t("cartPage.youSave").replace("{amount}", formatPrice(couponData.discount))}
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={removeCoupon}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-green-700 hover:bg-green-100 hover:text-green-900"
+                    onClick={removeCoupon}
+                  >
                     <X className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -749,10 +886,16 @@ export default function CheckoutPage() {
                     placeholder={t("cartPage.couponPlaceholder")}
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
-                    className="h-10"
+                    className="h-10 rounded-xl text-sm"
                     disabled={couponLoading}
                   />
-                  <Button variant="outline" onClick={applyCoupon} disabled={couponLoading}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-10 shrink-0 rounded-xl px-4 font-medium"
+                    onClick={applyCoupon}
+                    disabled={couponLoading}
+                  >
                     {couponLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
@@ -766,32 +909,45 @@ export default function CheckoutPage() {
             <Separator className="my-4" />
 
             {/* Totals */}
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
+            <div className="space-y-2.5 text-sm">
+              <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">{t("checkout.subtotal")}</span>
-                <span className="font-medium">{formatPrice(subtotal)}</span>
+                <span className="font-medium tabular-nums">{formatPrice(subtotal)}</span>
               </div>
               {couponDiscount > 0 && (
-                <div className="flex justify-between text-accent-text">
+                <div className="flex items-center justify-between text-green-700">
                   <span>{t("cartPage.discountLabel")}</span>
-                  <span>-{formatPrice(couponDiscount)}</span>
+                  <span className="font-semibold tabular-nums">-{formatPrice(couponDiscount)}</span>
                 </div>
               )}
-              {codCharge > 0 && (
-                <div className="flex justify-between">
+              {!isGiftCard && (
+                <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">
-                    {t("checkout.codCharge")} ({form.area === "inside_dhaka" ? t("checkout.insideDhaka") : t("checkout.outsideDhaka")})
+                    {t("checkout.codCharge")} (
+                    {form.area === "inside_dhaka"
+                      ? t("checkout.insideDhaka")
+                      : t("checkout.outsideDhaka")}
+                    )
                   </span>
-                  <span className="font-medium">{formatPrice(codCharge)}</span>
+                  {codCharge > 0 ? (
+                    <span className="font-medium tabular-nums">{formatPrice(codCharge)}</span>
+                  ) : (
+                    <span className="font-semibold text-green-600">
+                      {locale === "bn" ? "ফ্রি" : "Free"}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
 
-            <Separator className="my-4" />
-
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{t("checkout.total")}</span>
-              <span className="font-serif text-2xl font-medium">{formatPrice(total)}</span>
+            {/* Final Total Payable highlight box */}
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
+              <span className="text-sm font-semibold text-foreground">
+                {t("checkout.total")}
+              </span>
+              <span className="font-serif text-2xl font-bold text-foreground tabular-nums">
+                {formatPrice(total)}
+              </span>
             </div>
 
             {/* Place order button (desktop) */}
@@ -799,7 +955,7 @@ export default function CheckoutPage() {
               onClick={placeOrderHandler}
               disabled={processing}
               size="lg"
-              className="mt-6 hidden w-full bg-accent text-accent-foreground hover:bg-accent/90 lg:flex"
+              className="mt-5 hidden h-12 w-full rounded-xl bg-accent text-base font-bold text-accent-foreground shadow-md transition-all hover:bg-accent/90 hover:shadow-lg active:scale-[0.99] lg:flex"
             >
               {processing ? (
                 <>
@@ -810,6 +966,7 @@ export default function CheckoutPage() {
                 <>
                   <Lock className="mr-2 h-4 w-4" />
                   {t("checkout.placeOrder")} — {formatPrice(total)}
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}
             </Button>
@@ -820,23 +977,23 @@ export default function CheckoutPage() {
             </div>
 
             {/* Trust badges */}
-            <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
+            <div className="mt-4 space-y-2 rounded-xl border border-border/50 bg-muted/30 p-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-600" />
                 <span>{t("checkout.trustSecurePayment")}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 text-accent-text" />
+                <Truck className="h-3.5 w-3.5 shrink-0 text-accent-text" />
                 <span>{t("checkout.trustFastDelivery")}</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-600" />
                 <span>{t("checkout.trustEasyReturns")}</span>
               </div>
             </div>
           </div>
 
-          <Button variant="ghost" className="mt-4 w-full" asChild>
+          <Button variant="ghost" className="mt-3 w-full rounded-xl text-muted-foreground hover:text-foreground" asChild>
             <Link href={isGiftCard ? "/gift-cards" : "/shop"}>
               {t("cartPage.continueShopping")}
               <ArrowRight className="ml-2 h-4 w-4" />
