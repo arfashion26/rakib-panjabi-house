@@ -1,7 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
+import { ensureEnvLoaded } from "@/lib/mysql-pool";
 
 export function getUploadRoot(): string {
+  ensureEnvLoaded();
   if (process.env.UPLOAD_DIR && process.env.UPLOAD_DIR.trim()) {
     return path.resolve(process.env.UPLOAD_DIR.trim());
   }

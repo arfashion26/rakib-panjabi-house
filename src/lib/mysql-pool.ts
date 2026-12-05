@@ -1,10 +1,70 @@
+import fs from "fs";
+import path from "path";
 import mysql from "mysql2/promise";
 
 const globalForMysql = globalThis as unknown as {
   __rphMysqlPool?: mysql.Pool;
+  __rphEnvLoaded?: boolean;
+  __rphEnvSource?: string;
 };
 
+/**
+ * Load key=value pairs from a `.env` file if Hostinger did not inject
+ * `MYSQL_*` variables directly into `process.env` (for example when `.env`
+ * was uploaded to `public_html/.env` via File Manager).
+ */
+export function ensureEnvLoaded(): string {
+  if (process.env.MYSQL_HOST || process.env.MYSQL_DATABASE || process.env.DATABASE_URL) {
+    return globalForMysql.__rphEnvSource || "process.env";
+  }
+
+  const candidates = [
+    path.join(process.cwd(), ".env"),
+    path.join(process.cwd(), ".env.local"),
+    path.join(process.cwd(), ".env.production"),
+    path.join(process.cwd(), "..", ".env"),
+    path.join(process.cwd(), "..", "public_html", ".env"),
+    path.join(process.cwd(), "..", "..", "public_html", ".env"),
+    "/home/u965540789/domains/alrakib.com/public_html/.env",
+    "/home/u965540789/public_html/.env",
+  ];
+
+  for (const filePath of candidates) {
+    try {
+      const resolved = path.resolve(filePath);
+      if (!fs.existsSync(resolved)) continue;
+      const content = fs.readFileSync(resolved, "utf-8");
+      for (const rawLine of content.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#")) continue;
+        const eqIdx = line.indexOf("=");
+        if (eqIdx <= 0) continue;
+        const key = line.slice(0, eqIdx).trim();
+        let val = line.slice(eqIdx + 1).trim();
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
+          val = val.slice(1, -1);
+        }
+        if (key && !process.env[key]) {
+          process.env[key] = val;
+        }
+      }
+      globalForMysql.__rphEnvLoaded = true;
+      globalForMysql.__rphEnvSource = resolved;
+      return resolved;
+    } catch {
+      // Ignore unreadable paths and continue checking
+    }
+  }
+
+  return "none";
+}
+
 function buildPoolConfig(): mysql.PoolOptions {
+  ensureEnvLoaded();
+
   // Support either explicit MYSQL_* env vars or a mysql:// DATABASE_URL
   if (process.env.MYSQL_HOST || process.env.MYSQL_DATABASE) {
     return {
@@ -59,7 +119,13 @@ function buildPoolConfig(): mysql.PoolOptions {
 
 export function getMysqlPool(): mysql.Pool {
   if (!globalForMysql.__rphMysqlPool) {
-    globalForMysql.__rphMysqlPool = mysql.createPool(buildPoolConfig());
+    const cfg = buildPoolConfig();
+    const pool = mysql.createPool(cfg);
+    // Only cache the pool once database credentials are actually present
+    if (cfg.database) {
+      globalForMysql.__rphMysqlPool = pool;
+    }
+    return pool;
   }
   return globalForMysql.__rphMysqlPool;
 }
