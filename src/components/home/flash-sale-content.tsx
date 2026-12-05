@@ -53,12 +53,12 @@ function useCountdown(targetHours: number = 48) {
 function TimeBlock({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-primary-foreground md:h-16 md:w-16">
-        <span className="font-serif text-2xl font-medium tabular-nums md:text-3xl">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/30 bg-white/10 text-accent shadow-inner backdrop-blur-xs md:h-14 md:w-14">
+        <span className="font-serif text-xl font-bold tabular-nums md:text-2xl">
           {String(value).padStart(2, "0")}
         </span>
       </div>
-      <span className="mt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground/65">{label}</span>
     </div>
   );
 }
@@ -71,45 +71,45 @@ export function FlashSaleContent({ products }: { products: Product[] }) {
 
   return (
     <section className="bg-primary text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-14 md:py-20 lg:py-24">
-        <div className="mb-10 flex flex-col items-center gap-6 text-center md:mb-12 md:flex-row md:justify-between md:text-left">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+        <div className="mb-8 flex flex-col items-center gap-5 text-center md:mb-10 md:flex-row md:justify-between md:text-left">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-lg">
               <Flame className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-text">{t("flashSale.eyebrow")}</p>
-              <h2 className="font-serif text-3xl font-medium tracking-tight md:text-4xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">{t("flashSale.eyebrow")}</p>
+              <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
                 {t("flashSale.title")}
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <TimeBlock value={time.hours} label={t("flashSale.hours")} />
-            <span className="font-serif text-2xl text-accent-text">:</span>
+            <span className="font-serif text-2xl font-bold text-accent">:</span>
             <TimeBlock value={time.minutes} label={t("flashSale.mins")} />
-            <span className="font-serif text-2xl text-accent-text">:</span>
+            <span className="font-serif text-2xl font-bold text-accent">:</span>
             <TimeBlock value={time.seconds} label={t("flashSale.secs")} />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-5">
           {products.map((product) => (
-            <div key={product.id} className="rounded-lg bg-primary-foreground p-3">
-              <ProductCard
-                product={product}
-                images={product.images?.map((img) => img.url) || []}
-                colors={product.colors}
-                rating={product.rating}
-                reviewCount={product.review_count}
-              />
-            </div>
+            <ProductCard
+              key={product.id}
+              product={product}
+              images={product.images?.map((img) => img.url) || []}
+              sizes={product.sizes}
+              colors={product.colors}
+              rating={product.rating}
+              reviewCount={product.review_count}
+            />
           ))}
         </div>
 
-        <div className="mt-10 text-center md:mt-12">
-          <ButtonLink href="/sale" className="bg-accent text-accent-foreground hover:bg-accent/90">
+        <div className="mt-8 text-center md:mt-10">
+          <ButtonLink href="/sale" className="rounded-full bg-accent px-7 py-2.5 text-xs font-bold uppercase tracking-wider text-accent-foreground shadow-md hover:bg-accent/90">
             {t("flashSale.shopAll")}
           </ButtonLink>
         </div>

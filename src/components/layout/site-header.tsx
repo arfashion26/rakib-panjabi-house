@@ -23,7 +23,7 @@ import {
   categories,
   siteConfig,
 } from "@/lib/brand";
-import { useCart } from "@/lib/store";
+import { useCart, useWishlist } from "@/lib/store";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SearchAutocomplete } from "@/components/layout/search-autocomplete";
 import { useLanguage } from "@/i18n/language-context";
@@ -248,7 +248,7 @@ function ShopMegaMenu() {
  */
 function HeaderLogo({ size = "md" }: { size?: "sm" | "md" }) {
   const logoUrl = useLogoUrl();
-  const height = size === "sm" ? "h-12 sm:h-14" : "h-20 sm:h-28";
+  const height = size === "sm" ? "h-12 sm:h-14" : "h-16 sm:h-20";
   return (
     <Link href="/" aria-label="Al-Rakib .com - Home" className="flex items-center group">
       <div className={cn("relative shrink-0 overflow-hidden aspect-[2/1] transition-transform group-hover:scale-105", height)}>
@@ -263,14 +263,15 @@ function HeaderLogo({ size = "md" }: { size?: "sm" | "md" }) {
 }
 
 /**
- * Desktop header — dark nav row on top + gold main bar below
- * Row 1 (dark bg): Navigation menu + language toggle + currency toggle
- * Row 2 (gold bg): Logo (left) | Big rectangular search bar (center) | Cart button (right)
+ * Desktop header — sleek gold top nav row + dark main bar below
+ * Row 1 (gold bg): Navigation menu | language + currency + Track My Order
+ * Row 2 (dark bg): Logo | Prominent search bar | BD flag + Wishlist + Account + Cart
  */
 function DesktopHeader() {
   const pathname = usePathname();
   const totalItems = useCart((s) => s.getTotalItems());
   const openCart = useCart((s) => s.openCart);
+  const wishlistCount = useWishlist((s) => s.productIds.length);
   const { locale, setLocale, t } = useLanguage();
   const { currency, toggleCurrency } = useCurrency();
 
@@ -377,40 +378,65 @@ function DesktopHeader() {
       </div>
 
       {/* Main bar — dark background (logo is gold, needs contrast).
-          Logo (left) | Big rectangular search bar (center) | BD flag + Cart (right) */}
-      <div className="border-b border-primary-foreground/10 bg-primary text-primary-foreground">
+          Logo (left) | Prominent search bar (center) | BD flag + Wishlist + Account + Cart (right) */}
+      <div className="border-b border-primary-foreground/10 bg-primary text-primary-foreground shadow-md">
         <div className="mx-auto max-w-7xl px-4 lg:px-6">
-          <div className="flex h-32 items-center justify-between gap-4 lg:gap-6">
+          <div className="flex h-24 items-center justify-between gap-4 lg:gap-6">
             {/* Left: Logo */}
             <div className="flex shrink-0 items-center">
               <HeaderLogo size="md" />
             </div>
 
-            {/* Center: Big rectangular search bar (slightly narrower to make
-                room for the animated Bangladesh flag on the right). */}
-            <div className="flex-1 max-w-2xl lg:max-w-3xl">
+            {/* Center: Prominent search bar */}
+            <div className="flex-1 max-w-2xl">
               <BigSearchBar />
             </div>
 
-            {/* Right: Bangladesh flag + Cart button.
-                Internal gap matches the parent flex gap so the flag has
-                equal spacing on both sides (search bar ↔ flag ↔ cart). */}
-            <div className="flex shrink-0 items-center gap-4 lg:gap-6">
-              <BangladeshFlag className="h-10 w-14 lg:h-12 lg:w-16" />
+            {/* Right: Bangladesh flag + Wishlist + Account + Cart */}
+            <div className="flex shrink-0 items-center gap-2.5 lg:gap-3.5">
+              <BangladeshFlag className="hidden h-9 w-12 xl:block" />
+
+              {/* Wishlist */}
+              <Link
+                href="/wishlist"
+                aria-label="Wishlist"
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/5 text-primary-foreground/90 transition-all hover:border-accent/60 hover:bg-primary-foreground/10 hover:text-accent"
+              >
+                <Heart className="h-5 w-5" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow">
+                    {wishlistCount > 99 ? "99+" : wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              {/* Account / Orders */}
+              <Link
+                href="/dashboard"
+                aria-label="My Account"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/5 text-primary-foreground/90 transition-all hover:border-accent/60 hover:bg-primary-foreground/10 hover:text-accent"
+              >
+                <User className="h-5 w-5" />
+              </Link>
+
+              {/* Cart button */}
               <Button
                 variant="ghost"
                 aria-label="Cart"
-                className="relative h-16 w-16 gap-1 rounded-lg border border-accent/30 bg-accent text-accent-foreground shadow-sm hover:bg-accent/90"
+                className="relative h-12 gap-2 rounded-xl border border-accent/40 bg-accent px-3.5 text-accent-foreground shadow-sm transition-all hover:bg-accent/90"
                 onClick={openCart}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/cart-icon.png"
                   alt="Cart"
-                  className="size-12 object-contain"
+                  className="size-7 object-contain"
                 />
+                <span className="hidden text-xs font-bold uppercase tracking-wide lg:inline">
+                  {locale === "bn" ? "কার্ট" : "Cart"}
+                </span>
                 {totalItems > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-7 min-w-7 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-accent shadow ring-2 ring-primary">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-accent shadow ring-2 ring-primary">
                     {totalItems > 99 ? "99+" : totalItems}
                   </span>
                 )}
@@ -430,7 +456,7 @@ function DesktopHeader() {
  * The dropdown is constrained to the search box width.
  */
 function BigSearchBar() {
-  return <SearchAutocomplete className="h-14 w-full" />;
+  return <SearchAutocomplete className="h-12 w-full" />;
 }
 
 /**

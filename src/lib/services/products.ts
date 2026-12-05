@@ -187,26 +187,53 @@ export async function getProducts(
 
   if (error || !data) return { products: [], total: 0 };
 
-  // For each product, fetch its sizes, colors, and images
-  const productsWithVariants = await Promise.all(
-    (data || []).map(async (product) => {
-      const admin = createAdminClient();
-      const [sizesRes, colorsRes, imagesRes] = await Promise.all([
-        admin.from("product_sizes").select("*").eq("product_id", product.id).order("sort_order", { ascending: true }),
-        admin.from("product_colors").select("*").eq("product_id", product.id),
-        admin.from("product_images").select("*").eq("product_id", product.id).order("position", { ascending: true }),
-      ]);
-      return {
-        ...product,
-        sizes: sizesRes.data || [],
-        colors: colorsRes.data || [],
-        images: imagesRes.data || [],
-        // For display compatibility
-        rating: 0,
-        review_count: 0,
-      };
-    })
-  );
+  const rows = data || [];
+  if (rows.length === 0) return { products: [], total: count ?? 0 };
+
+  // Batch-fetch sizes, colors, and images in 3 parallel queries (instead of N*3)
+  const productIds = rows.map((p) => p.id);
+  const admin = createAdminClient();
+  const [sizesRes, colorsRes, imagesRes] = await Promise.all([
+    admin
+      .from("product_sizes")
+      .select("*")
+      .in("product_id", productIds)
+      .order("sort_order", { ascending: true }),
+    admin.from("product_colors").select("*").in("product_id", productIds),
+    admin
+      .from("product_images")
+      .select("*")
+      .in("product_id", productIds)
+      .order("position", { ascending: true }),
+  ]);
+
+  const sizesByProd = new Map<string, any[]>();
+  for (const s of sizesRes.data || []) {
+    const list = sizesByProd.get(s.product_id) || [];
+    list.push(s);
+    sizesByProd.set(s.product_id, list);
+  }
+  const colorsByProd = new Map<string, any[]>();
+  for (const c of colorsRes.data || []) {
+    const list = colorsByProd.get(c.product_id) || [];
+    list.push(c);
+    colorsByProd.set(c.product_id, list);
+  }
+  const imagesByProd = new Map<string, any[]>();
+  for (const img of imagesRes.data || []) {
+    const list = imagesByProd.get(img.product_id) || [];
+    list.push(img);
+    imagesByProd.set(img.product_id, list);
+  }
+
+  const productsWithVariants = rows.map((product) => ({
+    ...product,
+    sizes: sizesByProd.get(product.id) || [],
+    colors: colorsByProd.get(product.id) || [],
+    images: imagesByProd.get(product.id) || [],
+    rating: 0,
+    review_count: 0,
+  }));
 
   return {
     products: productsWithVariants,

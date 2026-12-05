@@ -32,28 +32,26 @@ export function TrendingProducts({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-background py-14 md:py-20 lg:py-24">
+    <section className="bg-white py-10 md:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 md:mb-12 flex flex-col items-end justify-between gap-4 md:flex-row">
-          <div className="max-w-xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent-text">Hot Right Now</p>
-            <h2 className="font-serif text-3xl font-medium tracking-tight md:text-4xl">Trending Products</h2>
-            <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              Our most-loved pieces that everyone is talking about this season.
-            </p>
+        <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
+          <div>
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-accent-text">Hot Right Now</p>
+            <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Trending Products</h2>
           </div>
-          <ButtonLink href="/best-sellers" variant="primary" className="shrink-0 shadow-sm">
+          <ButtonLink href="/best-sellers" variant="outline" className="shrink-0 rounded-full border-primary/20 px-4 py-2 text-xs font-bold uppercase tracking-wider hover:border-accent hover:bg-accent hover:text-accent-foreground">
             View All
-            <ArrowRight className="ml-2 h-4 w-4" />
+            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
           </ButtonLink>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
           {products.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
               images={product.images?.map((img) => img.url) || []}
+              sizes={product.sizes}
               colors={product.colors}
               rating={product.rating}
               reviewCount={product.review_count}
