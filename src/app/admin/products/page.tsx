@@ -620,607 +620,707 @@ function ProductFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Product" : "Add New Product"}</DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[92vh] w-[95vw] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
+      >
+        {/* Sticky Executive Charcoal + Gold Modal Header */}
+        <DialogHeader className="relative shrink-0 overflow-hidden border-b border-primary-foreground/10 bg-primary px-6 py-4 text-left text-primary-foreground">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/20 blur-2xl" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
+                <Package className="h-5 w-5" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg font-bold tracking-tight text-primary-foreground">
+                  {isEditing ? "Edit Product" : "Add New Product"}
+                </DialogTitle>
+                <p className="mt-0.5 text-xs text-primary-foreground/70">
+                  {isEditing
+                    ? `Updating ${form.name || "product"} (${form.sku || "SKU"})`
+                    : "Fill in details, pricing, images, variants, and visibility"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              aria-label="Close modal"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </DialogHeader>
 
-        <form id="product-form" onSubmit={handleSubmit} className="space-y-4">
-          {/* Basic Info */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Basic Information
-            </h3>
-            <div className="space-y-2">
-              <Label htmlFor="name">Product Name *</Label>
-              <Input
-                id="name"
-                required
-                value={form.name}
-                onChange={(e) => update("name", e.target.value)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="sku">SKU *</Label>
-                <Input
-                  id="sku"
-                  required
-                  value={form.sku}
-                  onChange={(e) => update("sku", e.target.value)}
-                />
+        {/* Scrollable Card-Grouped Form Body */}
+        <div className="flex-1 overflow-y-auto bg-muted/30 px-5 py-5 sm:px-6">
+          <form id="product-form" onSubmit={handleSubmit} className="space-y-5">
+            {/* 1. Basic Information Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-border/60 pb-3">
+                <span className="h-4 w-1 rounded-full bg-accent" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Basic Information
+                </h3>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="slug">Slug (URL)</Label>
-                <Input
-                  id="slug"
-                  placeholder="auto-generated if empty"
-                  value={form.slug}
-                  onChange={(e) => update("slug", e.target.value)}
-                />
-              </div>
-            </div>
-            {/* Short Description — shown on product page above Add to Cart/Buy Now */}
-            <div className="space-y-2">
-              <Label htmlFor="short_description">Short Description</Label>
-              <Textarea
-                id="short_description"
-                rows={2}
-                placeholder="Brief highlight shown above Add to Cart button. e.g. Premium cotton panjabi with hand-stitched details."
-                value={form.short_description || ""}
-                onChange={(e) => update("short_description", e.target.value)}
-              />
-              <p className="text-[10px] text-muted-foreground">
-                Displayed prominently on the product page just before the
-                Add to Cart / Buy Now buttons. Keep it short (1-2 sentences).
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="description">Description *</Label>
-              <Textarea
-                id="description"
-                required
-                rows={4}
-                value={form.description}
-                onChange={(e) => update("description", e.target.value)}
-              />
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Pricing & Category */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Pricing & Category
-            </h3>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="price">Price (৳) *</Label>
-                <Input
-                  id="price"
-                  type="number"
-                  required
-                  value={form.price}
-                  onChange={(e) => update("price", parseFloat(e.target.value) || 0)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="discount">Discount Price</Label>
-                <Input
-                  id="discount"
-                  type="number"
-                  value={form.discount_price || ""}
-                  onChange={(e) => update("discount_price", e.target.value ? parseFloat(e.target.value) : undefined)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Category *</Label>
-                <Select
-                  value={form.category_id}
-                  onValueChange={(v) => update("category_id", v)}
-                >
-                  <SelectTrigger id="category">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* SIZES with Stock */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Sizes & Stock
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Add available sizes for this product. Set stock for each size.
-              If a size is out of stock, it will show as &quot;Out of Stock&quot; on the product page.
-            </p>
-
-            {/* Existing sizes */}
-            {form.sizes && form.sizes.length > 0 && (
-              <div className="space-y-2">
-                {form.sizes.map((size, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <div className="flex h-9 w-12 items-center justify-center rounded-md border border-border bg-muted/50 text-sm font-medium">
-                      {size.size}
-                    </div>
-                    <Input
-                      type="number"
-                      placeholder="Stock"
-                      value={size.stock}
-                      onChange={(e) => updateSizeStock(idx, parseInt(e.target.value) || 0)}
-                      className="w-24"
-                    />
-                    <span className="text-xs text-muted-foreground">in stock</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="ml-auto h-8 w-8 text-muted-foreground hover:text-red-500"
-                      onClick={() => removeSize(idx)}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Quick add sizes */}
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_SIZES.filter((s) => !form.sizes?.some((fs) => fs.size === s)).map((size) => (
-                <Button
-                  key={size}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8"
-                  onClick={() => addSize(size)}
-                >
-                  <Plus className="mr-1 h-3 w-3" />
-                  {size}
-                </Button>
-              ))}
-            </div>
-
-            {/* Custom size input */}
-            <div className="flex gap-2">
-              <Input
-                id="custom-size"
-                placeholder="Custom size (e.g. 42)"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const input = e.target as HTMLInputElement;
-                    addSize(input.value);
-                    input.value = "";
-                  }
-                }}
-              />
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* COLORS with Stock */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Colors & Stock
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Add available colors. Set stock for each color. Customers will see
-              only the colors that are in stock.
-            </p>
-
-            {/* Existing colors */}
-            {form.colors && form.colors.length > 0 && (
-              <div className="space-y-2">
-                {form.colors.map((color, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <div
-                      className="h-9 w-9 rounded-full border border-border"
-                      style={{ backgroundColor: color.hex_value }}
-                    />
-                    <Input
-                      value={color.name}
-                      onChange={(e) => {
-                        const colors = [...(form.colors || [])];
-                        colors[idx] = { ...colors[idx], name: e.target.value };
-                        update("colors", colors);
-                      }}
-                      className="w-32"
-                    />
-                    <Input
-                      type="color"
-                      value={color.hex_value}
-                      onChange={(e) => {
-                        const colors = [...(form.colors || [])];
-                        colors[idx] = { ...colors[idx], hex_value: e.target.value };
-                        update("colors", colors);
-                      }}
-                      className="h-9 w-12 cursor-pointer p-1"
-                    />
-                    <Input
-                      type="number"
-                      placeholder="Stock"
-                      value={color.stock}
-                      onChange={(e) => updateColorStock(idx, parseInt(e.target.value) || 0)}
-                      className="w-24"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="ml-auto h-8 w-8 text-muted-foreground hover:text-red-500"
-                      onClick={() => removeColor(idx)}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Quick add colors */}
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_COLORS.filter((c) => !form.colors?.some((fc) => fc.name === c.name)).map((color) => (
-                <Button
-                  key={color.name}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1.5"
-                  onClick={() => addColor(color.name, color.hex)}
-                >
-                  <span
-                    className="h-3 w-3 rounded-full border border-border"
-                    style={{ backgroundColor: color.hex }}
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-xs font-semibold">
+                    Product Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="name"
+                    required
+                    value={form.name}
+                    onChange={(e) => update("name", e.target.value)}
+                    placeholder="e.g. Premium Waterproof Travel Backpack"
+                    className="h-10 rounded-xl"
                   />
-                  {color.name}
-                </Button>
-              ))}
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sku" className="text-xs font-semibold">
+                      SKU <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="sku"
+                      required
+                      value={form.sku}
+                      onChange={(e) => update("sku", e.target.value)}
+                      placeholder="e.g. BP-301"
+                      className="h-10 rounded-xl font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="slug" className="text-xs font-semibold">
+                      Slug (URL)
+                    </Label>
+                    <Input
+                      id="slug"
+                      placeholder="auto-generated if empty"
+                      value={form.slug}
+                      onChange={(e) => update("slug", e.target.value)}
+                      className="h-10 rounded-xl font-mono text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="short_description" className="text-xs font-semibold">
+                    Short Description
+                  </Label>
+                  <Textarea
+                    id="short_description"
+                    rows={2}
+                    placeholder="Brief 1–2 sentence highlight shown near the Order button."
+                    value={form.short_description || ""}
+                    onChange={(e) => update("short_description", e.target.value)}
+                    className="rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="description" className="text-xs font-semibold">
+                    Full Description <span className="text-red-500">*</span>
+                  </Label>
+                  <Textarea
+                    id="description"
+                    required
+                    rows={4}
+                    value={form.description}
+                    onChange={(e) => update("description", e.target.value)}
+                    className="rounded-xl"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
-          <Separator />
-
-          {/* Product Images */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Product Images
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Upload a main product image and additional gallery images. The first image will be used as the main product image.
-            </p>
-
-            {/* Image gallery management */}
-            <div className="space-y-3">
-              {/* Main/Featured image */}
-              <ImageUpload
-                label="Main Product Image"
-                value={form.images?.[0]?.url || ""}
-                onChange={(url) => {
-                  const newImages = [...(form.images || [])];
-                  if (url) {
-                    if (newImages.length > 0) {
-                      newImages[0] = { url, is_primary: true };
-                    } else {
-                      newImages.push({ url, is_primary: true });
+            {/* 2. Pricing & Category Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-4 w-1 rounded-full bg-accent" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Pricing &amp; Category
+                  </h3>
+                </div>
+                {form.discount_price && form.price > 0 && form.discount_price < form.price && (
+                  <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
+                    -{Math.round(((form.price - form.discount_price) / form.price) * 100)}% OFF
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="price" className="text-xs font-semibold">
+                    Regular Price (৳) <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    required
+                    value={form.price}
+                    onChange={(e) => update("price", parseFloat(e.target.value) || 0)}
+                    className="h-10 rounded-xl font-semibold"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="discount" className="text-xs font-semibold">
+                    Sale / Discount Price (৳)
+                  </Label>
+                  <Input
+                    id="discount"
+                    type="number"
+                    placeholder="Optional"
+                    value={form.discount_price || ""}
+                    onChange={(e) =>
+                      update("discount_price", e.target.value ? parseFloat(e.target.value) : undefined)
                     }
-                  } else {
-                    newImages.shift();
-                  }
-                  setForm({ ...form, images: newImages });
-                }}
-                folder={`products/${form.sku || "general"}`}
-                aspectRatio="aspect-[3/4]"
-                hint="Recommended: 600×800px (portrait)"
-              />
-
-              {/* Additional gallery images */}
-              {[1, 2, 3].map((idx) => (
-                <ImageUpload
-                  key={idx}
-                  label={`Gallery Image ${idx}`}
-                  value={form.images?.[idx]?.url || ""}
-                  onChange={(url) => {
-                    const newImages = [...(form.images || [])];
-                    if (url) {
-                      newImages[idx] = { url, is_primary: false };
-                    } else {
-                      newImages.splice(idx, 1);
-                    }
-                    setForm({ ...form, images: newImages });
-                  }}
-                  folder={`products/${form.sku || "general"}`}
-                  aspectRatio="aspect-[3/4]"
-                />
-              ))}
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Attributes */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Attributes (Optional)
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="fabric">Fabric</Label>
-                <Input
-                  id="fabric"
-                  placeholder="e.g. 100% Cotton"
-                  value={form.fabric || ""}
-                  onChange={(e) => update("fabric", e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="fit">Fit</Label>
-                <Input
-                  id="fit"
-                  placeholder="e.g. Regular Fit"
-                  value={form.fit || ""}
-                  onChange={(e) => update("fit", e.target.value)}
-                />
+                    className="h-10 rounded-xl font-semibold"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="category" className="text-xs font-semibold">
+                    Category <span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={form.category_id}
+                    onValueChange={(v) => update("category_id", v)}
+                  >
+                    <SelectTrigger id="category" className="h-10 w-full rounded-xl">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
-            {/* Product-level stock — used when product has NO sizes/colors */}
-            <div className="space-y-2">
-              <Label htmlFor="stock">Stock Quantity (without sizes/colors)</Label>
-              <Input
-                id="stock"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="e.g. 50"
-                value={form.stock ?? 0}
-                onChange={(e) => update("stock", parseInt(e.target.value) || 0)}
-              />
-              <p className="text-[10px] text-muted-foreground">
-                Used only when this product has no sizes or colors. If sizes/colors
-                are added below, their individual stock takes precedence.
-              </p>
-            </div>
-            {/* Weight row — numeric value + unit selector (kg / g) */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="weight">Weight</Label>
-                <Input
-                  id="weight"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="e.g. 0.5"
-                  value={form.weight ?? ""}
-                  onChange={(e) =>
-                    update("weight", e.target.value === "" ? null : parseFloat(e.target.value))
-                  }
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  Used for shipping calculations. Leave empty if not applicable.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="weight_unit">Weight Unit</Label>
-                <select
-                  id="weight_unit"
-                  value={form.weight_unit || "kg"}
-                  onChange={(e) => update("weight_unit", e.target.value)}
-                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
-                >
-                  <option value="kg">Kilograms (kg)</option>
-                  <option value="g">Grams (g)</option>
-                </select>
-                <p className="text-[10px] text-muted-foreground">
-                  Choose kg for items &gt; 1 kg, g for lighter items.
-                </p>
-              </div>
-            </div>
-          </div>
 
-          <Separator />
-
-          {/* Custom Specifications */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Custom Specifications
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Add custom key-value specs (e.g. Weight: 500g, Material: 100% Cotton).
-              These appear in the Specifications tab on the product page.
-            </p>
-            {(form.specifications || []).map((spec, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <Input
-                  placeholder="Spec name (e.g. Weight)"
-                  value={spec.key}
-                  onChange={(e) => {
-                    const specs = [...(form.specifications || [])];
-                    specs[idx] = { ...specs[idx], key: e.target.value };
-                    update("specifications", specs);
-                  }}
-                  className="flex-1"
-                />
-                <Input
-                  placeholder="Value (e.g. 500g)"
-                  value={spec.value}
-                  onChange={(e) => {
-                    const specs = [...(form.specifications || [])];
-                    specs[idx] = { ...specs[idx], value: e.target.value };
-                    update("specifications", specs);
-                  }}
-                  className="flex-1"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 text-muted-foreground hover:text-red-500"
-                  onClick={() => {
-                    const specs = [...(form.specifications || [])];
-                    specs.splice(idx, 1);
-                    update("specifications", specs);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+            {/* 3. Product Images Card (Clean 2x2 Grid) */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-4 w-1 rounded-full bg-accent" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Product Images
+                  </h3>
+                </div>
+                <span className="text-[11px] text-muted-foreground">
+                  First image is the main cover
+                </span>
               </div>
-            ))}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* Main/Featured image */}
+                <div className="rounded-xl border border-accent/40 bg-accent/5 p-3">
+                  <ImageUpload
+                    label="Main Product Image *"
+                    value={form.images?.[0]?.url || ""}
+                    onChange={(url) => {
+                      const newImages = [...(form.images || [])];
+                      if (url) {
+                        if (newImages.length > 0) {
+                          newImages[0] = { url, is_primary: true };
+                        } else {
+                          newImages.push({ url, is_primary: true });
+                        }
+                      } else {
+                        newImages.shift();
+                      }
+                      setForm({ ...form, images: newImages });
+                    }}
+                    folder={`products/${form.sku || "general"}`}
+                    aspectRatio="aspect-square"
+                    hint="Square or portrait recommended"
+                  />
+                </div>
+
+                {/* Additional gallery images */}
+                {[1, 2, 3].map((idx) => (
+                  <div key={idx} className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                    <ImageUpload
+                      label={`Gallery Image ${idx}`}
+                      value={form.images?.[idx]?.url || ""}
+                      onChange={(url) => {
+                        const newImages = [...(form.images || [])];
+                        if (url) {
+                          newImages[idx] = { url, is_primary: false };
+                        } else {
+                          newImages.splice(idx, 1);
+                        }
+                        setForm({ ...form, images: newImages });
+                      }}
+                      folder={`products/${form.sku || "general"}`}
+                      aspectRatio="aspect-square"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 4. Variants: Sizes & Colors Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-border/60 pb-3">
+                <span className="h-4 w-1 rounded-full bg-accent" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Sizes, Colors &amp; Variant Stock
+                </h3>
+              </div>
+
+              <div className="space-y-5">
+                {/* Sizes */}
+                <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+                  <p className="text-xs font-bold text-foreground">Sizes &amp; Stock</p>
+                  {form.sizes && form.sizes.length > 0 && (
+                    <div className="space-y-2">
+                      {form.sizes.map((size, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2 rounded-xl border border-border/70 bg-card p-2"
+                        >
+                          <div className="flex h-8 w-12 items-center justify-center rounded-lg bg-primary text-xs font-bold text-accent">
+                            {size.size}
+                          </div>
+                          <Input
+                            type="number"
+                            placeholder="Stock"
+                            value={size.stock}
+                            onChange={(e) => updateSizeStock(idx, parseInt(e.target.value) || 0)}
+                            className="h-8 w-24 rounded-lg text-xs font-semibold"
+                          />
+                          <span className="text-xs text-muted-foreground">in stock</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="ml-auto h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-500"
+                            onClick={() => removeSize(idx)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_SIZES.filter((s) => !form.sizes?.some((fs) => fs.size === s)).map(
+                      (size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 rounded-lg bg-card text-xs"
+                          onClick={() => addSize(size)}
+                        >
+                          <Plus className="mr-1 h-3 w-3" />
+                          {size}
+                        </Button>
+                      )
+                    )}
+                  </div>
+                  <Input
+                    id="custom-size"
+                    placeholder="Type custom size (e.g. 42) and press Enter"
+                    className="h-9 rounded-xl bg-card text-xs"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const input = e.target as HTMLInputElement;
+                        addSize(input.value);
+                        input.value = "";
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Colors */}
+                <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+                  <p className="text-xs font-bold text-foreground">Colors &amp; Stock</p>
+                  {form.colors && form.colors.length > 0 && (
+                    <div className="space-y-2">
+                      {form.colors.map((color, idx) => (
+                        <div
+                          key={idx}
+                          className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-card p-2"
+                        >
+                          <div
+                            className="h-8 w-8 shrink-0 rounded-full border border-border shadow-inner"
+                            style={{ backgroundColor: color.hex_value }}
+                          />
+                          <Input
+                            value={color.name}
+                            onChange={(e) => {
+                              const colors = [...(form.colors || [])];
+                              colors[idx] = { ...colors[idx], name: e.target.value };
+                              update("colors", colors);
+                            }}
+                            className="h-8 w-32 rounded-lg text-xs font-medium"
+                          />
+                          <Input
+                            type="color"
+                            value={color.hex_value}
+                            onChange={(e) => {
+                              const colors = [...(form.colors || [])];
+                              colors[idx] = { ...colors[idx], hex_value: e.target.value };
+                              update("colors", colors);
+                            }}
+                            className="h-8 w-11 cursor-pointer rounded-lg p-1"
+                          />
+                          <Input
+                            type="number"
+                            placeholder="Stock"
+                            value={color.stock}
+                            onChange={(e) => updateColorStock(idx, parseInt(e.target.value) || 0)}
+                            className="h-8 w-24 rounded-lg text-xs font-semibold"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="ml-auto h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-500"
+                            onClick={() => removeColor(idx)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESET_COLORS.filter((c) => !form.colors?.some((fc) => fc.name === c.name)).map(
+                      (color) => (
+                        <Button
+                          key={color.name}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5 rounded-lg bg-card text-xs"
+                          onClick={() => addColor(color.name, color.hex)}
+                        >
+                          <span
+                            className="h-3 w-3 rounded-full border border-border"
+                            style={{ backgroundColor: color.hex }}
+                          />
+                          {color.name}
+                        </Button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 5. Inventory, Attributes & Custom Specs Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-border/60 pb-3">
+                <span className="h-4 w-1 rounded-full bg-accent" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Stock, Attributes &amp; Specifications
+                </h3>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="stock" className="text-xs font-semibold">
+                      Stock (No Variants)
+                    </Label>
+                    <Input
+                      id="stock"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="e.g. 50"
+                      value={form.stock ?? 0}
+                      onChange={(e) => update("stock", parseInt(e.target.value) || 0)}
+                      className="h-10 rounded-xl font-semibold"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="fabric" className="text-xs font-semibold">
+                      Material / Fabric
+                    </Label>
+                    <Input
+                      id="fabric"
+                      placeholder="e.g. Oxford Waterproof"
+                      value={form.fabric || ""}
+                      onChange={(e) => update("fabric", e.target.value)}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="fit" className="text-xs font-semibold">
+                      Fit / Style
+                    </Label>
+                    <Input
+                      id="fit"
+                      placeholder="e.g. Regular Fit"
+                      value={form.fit || ""}
+                      onChange={(e) => update("fit", e.target.value)}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="weight" className="text-xs font-semibold">
+                      Weight
+                    </Label>
+                    <Input
+                      id="weight"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="e.g. 0.5"
+                      value={form.weight ?? ""}
+                      onChange={(e) =>
+                        update("weight", e.target.value === "" ? null : parseFloat(e.target.value))
+                      }
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="weight_unit" className="text-xs font-semibold">
+                      Weight Unit
+                    </Label>
+                    <select
+                      id="weight_unit"
+                      value={form.weight_unit || "kg"}
+                      onChange={(e) => update("weight_unit", e.target.value)}
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="kg">Kilograms (kg)</option>
+                      <option value="g">Grams (g)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Custom Specifications */}
+                <div className="space-y-2.5 border-t border-border/60 pt-4">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold">Custom Specifications</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 rounded-lg text-xs"
+                      onClick={() => {
+                        const specs = [...(form.specifications || [])];
+                        specs.push({ key: "", value: "" });
+                        update("specifications", specs);
+                      }}
+                    >
+                      <Plus className="mr-1.5 h-3 w-3" />
+                      Add Row
+                    </Button>
+                  </div>
+                  {(form.specifications || []).map((spec, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Input
+                        placeholder="Spec name (e.g. Capacity)"
+                        value={spec.key}
+                        onChange={(e) => {
+                          const specs = [...(form.specifications || [])];
+                          specs[idx] = { ...specs[idx], key: e.target.value };
+                          update("specifications", specs);
+                        }}
+                        className="h-9 flex-1 rounded-xl text-xs"
+                      />
+                      <Input
+                        placeholder="Value (e.g. 25L)"
+                        value={spec.value}
+                        onChange={(e) => {
+                          const specs = [...(form.specifications || [])];
+                          specs[idx] = { ...specs[idx], value: e.target.value };
+                          update("specifications", specs);
+                        }}
+                        className="h-9 flex-1 rounded-xl text-xs"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 shrink-0 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-500"
+                        onClick={() => {
+                          const specs = [...(form.specifications || [])];
+                          specs.splice(idx, 1);
+                          update("specifications", specs);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* 6. Status & Visibility Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-border/60 pb-3">
+                <span className="h-4 w-1 rounded-full bg-accent" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Status &amp; Storefront Badges
+                </h3>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="status" className="text-xs font-semibold">
+                    Product Status
+                  </Label>
+                  <Select value={form.status} onValueChange={(v) => update("status", v)}>
+                    <SelectTrigger id="status" className="h-10 w-full rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="DRAFT">Draft (not visible)</SelectItem>
+                      <SelectItem value="ACTIVE">Active (visible on site)</SelectItem>
+                      <SelectItem value="ARCHIVED">Archived</SelectItem>
+                      <SelectItem value="OUT_OF_STOCK">Out of Stock</SelectItem>
+                      <SelectItem value="DISCONTINUED">Discontinued</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40">
+                    <span className="text-xs font-semibold text-foreground">Featured</span>
+                    <Switch
+                      checked={form.is_featured}
+                      onCheckedChange={(v) => update("is_featured", v)}
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40">
+                    <span className="text-xs font-semibold text-foreground">Best Seller</span>
+                    <Switch
+                      checked={form.is_best_seller}
+                      onCheckedChange={(v) => update("is_best_seller", v)}
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40">
+                    <span className="text-xs font-semibold text-foreground">New Arrival</span>
+                    <Switch
+                      checked={form.is_new_arrival}
+                      onCheckedChange={(v) => update("is_new_arrival", v)}
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40">
+                    <span className="text-xs font-semibold text-foreground">Flash Sale</span>
+                    <Switch
+                      checked={form.is_flash_sale}
+                      onCheckedChange={(v) => update("is_flash_sale", v)}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* 7. SEO Settings Card */}
+            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xs">
+              <div className="mb-4 flex items-center gap-2 border-b border-border/60 pb-3">
+                <span className="h-4 w-1 rounded-full bg-accent" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  SEO Settings (Optional)
+                </h3>
+              </div>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="meta_title" className="text-xs font-semibold">
+                      Meta Title
+                    </Label>
+                    <span className="text-[10px] text-muted-foreground">
+                      {(form.meta_title || "").length}/70
+                    </span>
+                  </div>
+                  <Input
+                    id="meta_title"
+                    placeholder="Auto-generated from product name if empty"
+                    value={form.meta_title || ""}
+                    onChange={(e) => update("meta_title", e.target.value)}
+                    maxLength={70}
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="meta_description" className="text-xs font-semibold">
+                      Meta Description
+                    </Label>
+                    <span className="text-[10px] text-muted-foreground">
+                      {(form.meta_description || "").length}/160
+                    </span>
+                  </div>
+                  <Textarea
+                    id="meta_description"
+                    placeholder="Auto-generated from product description if empty"
+                    value={form.meta_description || ""}
+                    onChange={(e) => update("meta_description", e.target.value)}
+                    rows={2}
+                    maxLength={160}
+                    className="rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="search_keywords" className="text-xs font-semibold">
+                    Search Keywords
+                  </Label>
+                  <Input
+                    id="search_keywords"
+                    placeholder="bag, backpack, waterproof, travel (comma-separated)"
+                    value={form.search_keywords || ""}
+                    onChange={(e) => update("search_keywords", e.target.value)}
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {/* Sticky Bottom Action Footer */}
+        <DialogFooter className="shrink-0 items-center justify-between border-t border-border/70 bg-card px-6 py-4 sm:justify-between">
+          <span className="hidden text-xs text-muted-foreground sm:inline">
+            Status: <strong className="text-foreground">{form.status}</strong> ·{" "}
+            <strong className="text-foreground">{(form.images || []).length}</strong> image(s)
+          </span>
+          <div className="flex w-full justify-end gap-2.5 sm:w-auto">
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              onClick={() => {
-                const specs = [...(form.specifications || [])];
-                specs.push({ key: "", value: "" });
-                update("specifications", specs);
-              }}
+              className="h-10 rounded-xl px-4"
+              onClick={() => onOpenChange(false)}
             >
-              <Plus className="mr-2 h-3 w-3" />
-              Add Specification
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                handleSubmit({ preventDefault: () => {} } as any);
+              }}
+              disabled={saving}
+              className="h-10 rounded-xl bg-accent px-5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : isEditing ? (
+                "Save Changes"
+              ) : (
+                "Create Product"
+              )}
             </Button>
           </div>
-
-          <Separator />
-
-          {/* Status & Flags */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Status & Visibility
-            </h3>
-            <div className="space-y-2">
-              <Label htmlFor="status">Product Status</Label>
-              <Select
-                value={form.status}
-                onValueChange={(v) => update("status", v)}
-              >
-                <SelectTrigger id="status">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DRAFT">Draft (not visible)</SelectItem>
-                  <SelectItem value="ACTIVE">Active (visible on site)</SelectItem>
-                  <SelectItem value="ARCHIVED">Archived</SelectItem>
-                  <SelectItem value="OUT_OF_STOCK">Out of Stock</SelectItem>
-                  <SelectItem value="DISCONTINUED">Discontinued</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <label className="flex items-center justify-between rounded-md border border-border p-3">
-                <span className="text-sm">Featured</span>
-                <Switch
-                  checked={form.is_featured}
-                  onCheckedChange={(v) => update("is_featured", v)}
-                />
-              </label>
-              <label className="flex items-center justify-between rounded-md border border-border p-3">
-                <span className="text-sm">Best Seller</span>
-                <Switch
-                  checked={form.is_best_seller}
-                  onCheckedChange={(v) => update("is_best_seller", v)}
-                />
-              </label>
-              <label className="flex items-center justify-between rounded-md border border-border p-3">
-                <span className="text-sm">New Arrival</span>
-                <Switch
-                  checked={form.is_new_arrival}
-                  onCheckedChange={(v) => update("is_new_arrival", v)}
-                />
-              </label>
-              <label className="flex items-center justify-between rounded-md border border-border p-3">
-                <span className="text-sm">Flash Sale</span>
-                <Switch
-                  checked={form.is_flash_sale}
-                  onCheckedChange={(v) => update("is_flash_sale", v)}
-                />
-              </label>
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* SEO Settings */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              SEO Settings (Optional)
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Custom meta title and description for search engines. Leave blank to
-              auto-generate from product name and description.
-            </p>
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="meta_title">Meta Title</Label>
-                <Input
-                  id="meta_title"
-                  placeholder="Auto-generated from product name if empty"
-                  value={form.meta_title || ""}
-                  onChange={(e) => update("meta_title", e.target.value)}
-                  maxLength={70}
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  {(form.meta_title || "").length}/70 characters — shown in search results
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="meta_description">Meta Description</Label>
-                <Textarea
-                  id="meta_description"
-                  placeholder="Auto-generated from product description if empty"
-                  value={form.meta_description || ""}
-                  onChange={(e) => update("meta_description", e.target.value)}
-                  rows={2}
-                  maxLength={160}
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  {(form.meta_description || "").length}/160 characters — shown in search results
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="search_keywords">Search Keywords</Label>
-                <Input
-                  id="search_keywords"
-                  placeholder="panjabi, cotton, premium, men (comma-separated)"
-                  value={form.search_keywords || ""}
-                  onChange={(e) => update("search_keywords", e.target.value)}
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  Comma-separated keywords for internal search
-                </p>
-              </div>
-            </div>
-          </div>
-        </form>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={() => { handleSubmit({ preventDefault: () => {} } as any); }} disabled={saving}>
-            {saving ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              isEditing ? "Save Changes" : "Create Product"
-            )}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

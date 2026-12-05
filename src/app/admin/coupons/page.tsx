@@ -417,133 +417,194 @@ function CreateCouponDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Create Coupon</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="code">Coupon Code *</Label>
-              <Input
-                id="code"
-                value={form.code}
-                onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                placeholder="WELCOME10"
-                className="font-mono"
-              />
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[92vh] w-[95vw] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:max-w-lg"
+      >
+        {/* Executive Charcoal + Gold Modal Header */}
+        <DialogHeader className="relative shrink-0 overflow-hidden border-b border-primary-foreground/10 bg-primary px-6 py-4 text-left text-primary-foreground">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-accent/20 blur-2xl" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
+                <Tag className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <DialogTitle className="text-base font-bold text-primary-foreground">
+                  Create Coupon
+                </DialogTitle>
+                <p className="mt-0.5 text-xs text-primary-foreground/70">
+                  Configure promo code, discount value, and usage rules
+                </p>
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="type">Type *</Label>
-              <select
-                id="type"
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              >
-                <option value="PERCENTAGE">Percentage (e.g. 10% off)</option>
-                <option value="FIXED_AMOUNT">Fixed Amount (e.g. ৳500 off)</option>
-                <option value="FREE_SHIPPING">Free Shipping</option>
-              </select>
-            </div>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              aria-label="Close modal"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
+        </DialogHeader>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="value">
-                {form.type === "PERCENTAGE" ? "Discount (%)" : form.type === "FIXED_AMOUNT" ? "Discount (৳)" : "Value"}
+        <div className="flex-1 space-y-4 overflow-y-auto bg-muted/30 p-5 sm:p-6">
+          <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-4 shadow-2xs">
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="code" className="text-xs font-semibold">
+                  Coupon Code <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="code"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                  placeholder="WELCOME10"
+                  className="h-10 rounded-xl font-mono font-bold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="type" className="text-xs font-semibold">
+                  Discount Type <span className="text-red-500">*</span>
+                </Label>
+                <select
+                  id="type"
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                >
+                  <option value="PERCENTAGE">Percentage (e.g. 10% off)</option>
+                  <option value="FIXED_AMOUNT">Fixed Amount (e.g. ৳500 off)</option>
+                  <option value="FREE_SHIPPING">Free Shipping</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="value" className="text-xs font-semibold">
+                  {form.type === "PERCENTAGE"
+                    ? "Discount (%)"
+                    : form.type === "FIXED_AMOUNT"
+                      ? "Discount (৳)"
+                      : "Value"}
+                </Label>
+                <Input
+                  id="value"
+                  type="number"
+                  value={form.value}
+                  onChange={(e) => setForm({ ...form, value: e.target.value })}
+                  placeholder="10"
+                  className="h-10 rounded-xl font-semibold"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="per_user_limit" className="text-xs font-semibold">
+                  Per User Limit
+                </Label>
+                <Input
+                  id="per_user_limit"
+                  type="number"
+                  value={form.per_user_limit}
+                  onChange={(e) => setForm({ ...form, per_user_limit: e.target.value })}
+                  placeholder="1"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="min_order" className="text-xs font-semibold">
+                  Min Order (৳)
+                </Label>
+                <Input
+                  id="min_order"
+                  type="number"
+                  value={form.min_order}
+                  onChange={(e) => setForm({ ...form, min_order: e.target.value })}
+                  placeholder="Optional"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="max_discount" className="text-xs font-semibold">
+                  Max Discount (৳)
+                </Label>
+                <Input
+                  id="max_discount"
+                  type="number"
+                  value={form.max_discount}
+                  onChange={(e) => setForm({ ...form, max_discount: e.target.value })}
+                  placeholder="Optional"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="usage_limit" className="text-xs font-semibold">
+                  Total Usage Limit
+                </Label>
+                <Input
+                  id="usage_limit"
+                  type="number"
+                  value={form.usage_limit}
+                  onChange={(e) => setForm({ ...form, usage_limit: e.target.value })}
+                  placeholder="100"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="expires_at" className="text-xs font-semibold">
+                  Expiry Date
+                </Label>
+                <Input
+                  id="expires_at"
+                  type="date"
+                  value={form.expires_at}
+                  onChange={(e) => setForm({ ...form, expires_at: e.target.value })}
+                  className="h-10 rounded-xl"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="description" className="text-xs font-semibold">
+                Description (Optional)
               </Label>
               <Input
-                id="value"
-                type="number"
-                value={form.value}
-                onChange={(e) => setForm({ ...form, value: e.target.value })}
-                placeholder="10"
+                id="description"
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="10% welcome discount for new customers"
+                className="h-10 rounded-xl"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="per_user_limit">Per User Limit</Label>
-              <Input
-                id="per_user_limit"
-                type="number"
-                value={form.per_user_limit}
-                onChange={(e) => setForm({ ...form, per_user_limit: e.target.value })}
-                placeholder="1"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="min_order">Min Order (৳) — optional</Label>
-              <Input
-                id="min_order"
-                type="number"
-                value={form.min_order}
-                onChange={(e) => setForm({ ...form, min_order: e.target.value })}
-                placeholder="1000"
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs font-semibold text-foreground">
+              <input
+                type="checkbox"
+                checked={form.first_time_only}
+                onChange={(e) => setForm({ ...form, first_time_only: e.target.checked })}
+                className="h-4 w-4 rounded accent-accent"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="max_discount">Max Discount (৳) — optional</Label>
-              <Input
-                id="max_discount"
-                type="number"
-                value={form.max_discount}
-                onChange={(e) => setForm({ ...form, max_discount: e.target.value })}
-                placeholder="500"
-              />
-            </div>
+              First-time customers only
+            </label>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="usage_limit">Total Usage Limit — optional</Label>
-              <Input
-                id="usage_limit"
-                type="number"
-                value={form.usage_limit}
-                onChange={(e) => setForm({ ...form, usage_limit: e.target.value })}
-                placeholder="100"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="expires_at">Expiry Date — optional</Label>
-              <Input
-                id="expires_at"
-                type="date"
-                value={form.expires_at}
-                onChange={(e) => setForm({ ...form, expires_at: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">Description — optional</Label>
-            <Input
-              id="description"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="10% welcome discount for new customers"
-            />
-          </div>
-
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.first_time_only}
-              onChange={(e) => setForm({ ...form, first_time_only: e.target.checked })}
-              className="h-4 w-4 accent-accent"
-            />
-            First-time customers only
-          </label>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="shrink-0 border-t border-border/70 bg-card px-6 py-4">
+          <Button variant="outline" className="h-10 rounded-xl" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleCreate} disabled={saving}>
+          <Button
+            onClick={handleCreate}
+            disabled={saving}
+            className="h-10 rounded-xl bg-accent px-5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
             {saving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -553,7 +614,7 @@ function CreateCouponDialog({
               "Create Coupon"
             )}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

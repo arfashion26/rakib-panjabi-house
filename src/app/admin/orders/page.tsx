@@ -681,10 +681,26 @@ export default function AdminOrdersPage() {
           open={!!viewOrder}
           onOpenChange={() => setViewOrder(null)}
         >
-          <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
-            <DialogHeader>
-              <DialogTitle className="flex flex-wrap items-center justify-between gap-2">
-                <span>Order {viewOrder.order_number}</span>
+          <DialogContent
+            showCloseButton={false}
+            className="flex max-h-[92vh] w-[95vw] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
+          >
+            <DialogHeader className="relative shrink-0 overflow-hidden border-b border-primary-foreground/10 bg-primary px-6 py-4 text-left text-primary-foreground">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-accent/20 blur-2xl" />
+              <div className="relative flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
+                    <ShoppingCart className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-lg font-bold tracking-tight text-primary-foreground">
+                      Order {viewOrder.order_number}
+                    </DialogTitle>
+                    <p className="mt-0.5 text-xs text-primary-foreground/70">
+                      {viewOrder.customer_name} · {viewOrder.customer_phone}
+                    </p>
+                  </div>
+                </div>
                 <div className="flex items-center gap-2">
                   <Badge
                     variant="secondary"
@@ -703,11 +719,19 @@ export default function AdminOrdersPage() {
                   >
                     {viewOrder.payment_status}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => setViewOrder(null)}
+                    aria-label="Close modal"
+                    className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-              </DialogTitle>
+              </div>
             </DialogHeader>
 
-            <div className="space-y-5 py-2">
+            <div className="flex-1 space-y-5 overflow-y-auto bg-muted/25 p-5 sm:p-6">
               {/* Customer + Shipping (two columns on desktop) */}
               <div className="grid gap-4 md:grid-cols-2">
                 {/* Customer info */}
@@ -1104,17 +1128,38 @@ export default function AdminOrdersPage() {
             if (!open) setCourierOrder(null);
           }}
         >
-          <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-accent">
-                  <Truck className="h-4 w-4" />
-                </span>
-                Send Order {courierOrder.order_number} to Courier
-              </DialogTitle>
+          <DialogContent
+            showCloseButton={false}
+            className="flex max-h-[92vh] w-[95vw] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:max-w-lg"
+          >
+            <DialogHeader className="relative shrink-0 overflow-hidden border-b border-primary-foreground/10 bg-primary px-6 py-4 text-left text-primary-foreground">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-accent/20 blur-2xl" />
+              <div className="relative flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
+                    <Truck className="h-4.5 w-4.5" />
+                  </span>
+                  <div>
+                    <DialogTitle className="text-base font-bold text-primary-foreground">
+                      Send Order {courierOrder.order_number} to Courier
+                    </DialogTitle>
+                    <p className="mt-0.5 text-xs text-primary-foreground/70">
+                      Review recipient info and dispatch directly via courier API
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCourierOrder(null)}
+                  aria-label="Close modal"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-primary-foreground/80 transition-colors hover:bg-primary-foreground/20 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </DialogHeader>
 
-            <div className="space-y-4 py-2">
+            <div className="flex-1 space-y-4 overflow-y-auto bg-muted/25 p-5 sm:p-6">
               {/* Courier Provider Selector */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -1254,9 +1299,10 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="shrink-0 border-t border-border/70 bg-card px-6 py-4">
               <Button
                 variant="outline"
+                className="h-10 rounded-xl"
                 onClick={() => setCourierOrder(null)}
                 disabled={sendingCourier}
               >
@@ -1265,7 +1311,7 @@ export default function AdminOrdersPage() {
               <Button
                 onClick={submitCourierBooking}
                 disabled={sendingCourier}
-                className="bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+                className="h-10 rounded-xl bg-accent px-5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
               >
                 {sendingCourier ? (
                   <>
