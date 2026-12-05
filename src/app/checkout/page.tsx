@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Truck,
-  CreditCard,
   Lock,
   Loader2,
   ShoppingBag,
@@ -80,21 +79,6 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = React.useState(false);
   const [orderPlaced, setOrderPlaced] = React.useState(false);
 
-  // Payment methods from API
-  const [paymentMethods, setPaymentMethods] = React.useState<PaymentMethod[]>([
-    {
-      id: "cod",
-      name: "Cash on Delivery",
-      nameBn: "ক্যাশ অন ডেলিভারি",
-      desc: "Pay with cash when you receive your order",
-      descBn: "অর্ডার পেয়ে টাকা দিন",
-      icon: "💵",
-      recommended: true,
-      alwaysShow: true,
-      enabled: true,
-    },
-  ]);
-
   // Gift card order (if redirected from /gift-cards)
   const [giftCardOrder, setGiftCardOrder] = React.useState<GiftCardOrder | null>(null);
 
@@ -120,9 +104,8 @@ export default function CheckoutPage() {
     address?: string;
   }>({});
 
-  // Load payment methods + gift card order on mount
+  // Load gift card order on mount
   React.useEffect(() => {
-    // Load gift card order from sessionStorage
     const gc = sessionStorage.getItem("giftCardOrder");
     if (gc) {
       try {
@@ -134,23 +117,6 @@ export default function CheckoutPage() {
         }
       } catch {}
     }
-
-    // Load payment methods from API
-    fetch("/api/payment-methods")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && data.methods?.length > 0) {
-          setPaymentMethods(data.methods);
-          // If the default payment is not enabled, switch to first enabled
-          const enabled = data.methods.filter((m: PaymentMethod) => m.enabled);
-          if (enabled.length > 0 && !enabled.find((m: PaymentMethod) => m.id === form.payment)) {
-            setForm((f) => ({ ...f, payment: enabled[0].id }));
-          }
-        }
-      })
-      .catch(() => {
-        // Keep default (COD only)
-      });
   }, []);
 
   const subtotal = giftCardOrder ? giftCardOrder.amount : getSubtotal();
@@ -455,8 +421,8 @@ export default function CheckoutPage() {
           </h1>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {locale === "bn"
-              ? "মাত্র ২টি সহজ ধাপে তথ্য দিয়ে আপনার অর্ডার কনফার্ম করুন"
-              : "Fill in your details below to confirm your order in 2 quick steps"}
+              ? "নিচের তথ্য দিয়ে সহজেই আপনার অর্ডার কনফার্ম করুন"
+              : "Fill in your delivery details below to confirm your order"}
           </p>
         </div>
         <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
@@ -850,78 +816,6 @@ export default function CheckoutPage() {
                   />
                 </div>
               </div>
-            </div>
-          </section>
-
-          {/* Step 2: Payment Method */}
-          <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-7">
-            <div className="mb-5 flex items-start gap-3 border-b border-border/60 pb-4">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground shadow-xs">
-                2
-              </span>
-              <div>
-                <h2 className="flex items-center gap-2 font-serif text-lg font-semibold sm:text-xl">
-                  <CreditCard className="h-4 w-4 text-accent-text" />
-                  {t("checkout.paymentMethod")}
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {locale === "bn"
-                    ? "আপনার সুবিধামতো পেমেন্ট মাধ্যম নির্বাচন করুন"
-                    : "Choose how you would like to pay for your order"}
-                </p>
-              </div>
-            </div>
-
-            <RadioGroup
-              value={form.payment}
-              onValueChange={(v) => updateField("payment", v)}
-              className="space-y-3"
-            >
-              {paymentMethods.filter((m) => m.enabled).map((method) => {
-                const isSelected = form.payment === method.id;
-                return (
-                  <label
-                    key={method.id}
-                    htmlFor={method.id}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-3.5 rounded-xl border p-4 transition-all",
-                      isSelected
-                        ? "border-accent bg-accent/10 ring-2 ring-accent/20"
-                        : "border-border bg-background hover:border-accent/60 hover:bg-muted/30"
-                    )}
-                  >
-                    <RadioGroupItem value={method.id} id={method.id} />
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-xl">
-                      {method.icon}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">
-                          {locale === "bn" ? method.nameBn : method.name}
-                        </span>
-                        {method.recommended && (
-                          <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-[10px] font-semibold text-green-700">
-                            {t("checkout.recommended")}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {locale === "bn" ? method.descBn : method.desc}
-                      </div>
-                    </div>
-                    {method.id === "cod" && !isGiftCard && !freeShipping && (
-                      <span className="shrink-0 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 tabular-nums">
-                        +৳{COD_CHARGES[form.area]}
-                      </span>
-                    )}
-                  </label>
-                );
-              })}
-            </RadioGroup>
-
-            <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-muted/50 px-3.5 py-2.5 text-xs text-muted-foreground">
-              <Lock className="h-4 w-4 shrink-0 text-green-600" />
-              <span>{t("checkout.securePayment")}</span>
             </div>
           </section>
 

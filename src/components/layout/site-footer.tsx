@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   RefreshCw,
   Clock,
-  MessageCircle,
   CreditCard,
   Banknote,
   Package,
@@ -176,23 +175,14 @@ export function SiteFooter() {
                 : "Your trusted online destination for quality bags, Panjabis, fashion & everyday essentials — delivered fast across Bangladesh."}
             </p>
 
-            {/* Hotline + WhatsApp Callout */}
+            {/* Hotline Callout (WhatsApp is in the brand social row below — no duplicate) */}
             <div className="mb-5 flex flex-wrap gap-2.5">
               <a
                 href={`tel:${siteConfig.phone}`}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-xs font-bold text-accent-foreground shadow-sm transition-all hover:bg-accent/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-accent-foreground shadow-sm transition-all hover:bg-accent/90"
               >
                 <Phone className="h-3.5 w-3.5" />
                 {siteConfig.phone}
-              </a>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#1ebe5d]"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                WhatsApp
               </a>
             </div>
 
@@ -351,7 +341,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="font-medium text-accent hover:underline"
               >
-                Managed by Cynlex Digital
+                Developed by Cynlex Digital
               </a>
             </p>
             <div className="flex shrink-0 items-center gap-3.5">
