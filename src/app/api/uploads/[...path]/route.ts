@@ -21,9 +21,16 @@ async function findFile(segments: string[]): Promise<string | null> {
   }
 
   const roots = [getUploadRoot()];
-  const publicFallback = path.join(process.cwd(), "public", "uploads");
-  if (!roots.includes(publicFallback)) {
-    roots.push(publicFallback);
+  const fallbacks = [
+    path.join(process.cwd(), "rph-uploads"),
+    path.join(process.cwd(), "..", "public_html", "rph-uploads"),
+    path.join(process.cwd(), "public", "uploads"),
+  ];
+  for (const fb of fallbacks) {
+    const resolvedFb = path.resolve(fb);
+    if (!roots.includes(resolvedFb)) {
+      roots.push(resolvedFb);
+    }
   }
 
   for (const root of roots) {
