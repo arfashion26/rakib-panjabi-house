@@ -37,6 +37,9 @@ interface MegaHeroProps {
   announcement?: { text: string; enabled: boolean };
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
   const router = useRouter();
   const [current, setCurrent] = React.useState(0);
@@ -48,20 +51,18 @@ export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
   // mouse briefly passes through the gap between the trigger and the panel.
   const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Refs for measuring each category trigger + the bar container, so the
-  // dropdown panel can open directly under the hovered item (aligned to its
-  // left edge) instead of spanning the full width from the left of the bar.
+  // Refs for measuring each category trigger + the positioning wrapper + the
+  // scrollable category bar + the rendered dropdown panel, so the dropdown
+  // opens directly beneath the hovered category in the exact same coordinate
+  // system as its `absolute` positioning container.
+  const wrapperRef = React.useRef<HTMLDivElement | null>(null);
   const barRef = React.useRef<HTMLDivElement | null>(null);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
   const itemRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
-  // Left offset (px) of the hovered trigger, relative to the bar. The panel
-  // is absolutely positioned with this value so it tracks the trigger.
+  // Left offset (px) of the dropdown relative to `wrapperRef`.
   const [panelLeft, setPanelLeft] = React.useState(0);
-  // Whether the panel is anchored from the right (when the trigger sits in
-  // the right half of the bar) so it stays on screen instead of overflowing.
-  const [panelAnchorRight, setPanelAnchorRight] = React.useState(false);
-  const [panelRight, setPanelRight] = React.useState(0);
-  // Viewport width, used to keep the panel from overflowing the right edge.
-  const [panelMaxWidth, setPanelMaxWidth] = React.useState(360);
+  // Max width (px) so the dropdown never exceeds the visible bar width.
+  const [panelMaxWidth, setPanelMaxWidth] = React.useState(340);
 
   // Per-category "View More" expansion. When a category has more than
   // SUB_LIMIT sub-categories, only the first SUB_LIMIT are shown until the
@@ -70,53 +71,100 @@ export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
   // Max sub-categories shown before a "View More" button appears.
   const SUB_LIMIT = 10;
 
-  const openCategory = React.useCallback((id: string) => {
+  const cancelClose = React.useCallback(() => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setHoveredCategory(id);
-
-    // Compute the panel position relative to the category bar so it opens
-    // directly beneath the hovered category. If the category sits in the
-    // right half of the bar, align the panel's right edge to the trigger's
-    // right edge (keeps it on screen); otherwise align left edges.
-    const trigger = itemRefs.current[id];
-    const bar = barRef.current;
-    if (trigger && bar) {
-      const t = trigger.getBoundingClientRect();
-      const b = bar.getBoundingClientRect();
-      const triggerLeft = t.left - b.left;
-      const triggerRight = t.right - b.left;
-      // Leave a little breathing room on either side.
-      if (triggerLeft + t.width / 2 > b.width / 2) {
-        setPanelAnchorRight(true);
-        setPanelRight(Math.max(0, b.width - triggerRight));
-        setPanelMaxWidth(Math.max(240, triggerLeft + t.width));
-      } else {
-        setPanelAnchorRight(false);
-        setPanelLeft(Math.max(0, triggerLeft));
-        setPanelMaxWidth(Math.max(240, b.width - triggerLeft));
-      }
-    }
   }, []);
 
+  const closeImmediately = React.useCallback(() => {
+    cancelClose();
+    setHoveredCategory(null);
+  }, [cancelClose]);
+
+  const updatePanelPosition = React.useCallback(
+    (id: string, useMeasuredWidth: boolean) => {
+      const trigger = itemRefs.current[id];
+      const wrapper = wrapperRef.current;
+      const bar = barRef.current;
+      if (!trigger || !wrapper || !bar) return;
+
+      const t = trigger.getBoundingClientRect();
+      const w = wrapper.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+
+      // Visible bar bounds and trigger edge in `wrapper`'s coordinate system
+      // (the direct `relative` containing block of the `absolute` dropdown).
+      const minLeft = b.left - w.left;
+      const maxRight = b.right - w.left;
+      const triggerLeft = t.left - w.left;
+
+      const maxWidth = Math.min(340, Math.max(0, b.width));
+      setPanelMaxWidth(maxWidth);
+
+      const measuredWidth = useMeasuredWidth
+        ? panelRef.current?.offsetWidth
+        : undefined;
+      const panelWidth =
+        measuredWidth && measuredWidth > 0 ? measuredWidth : maxWidth;
+
+      // Align the dropdown's left edge directly with the hovered category's
+      // left edge, shifting left only by the minimum amount needed when near
+      // the right edge so it stays inside the bar bounds.
+      const maxAllowedLeft = Math.max(minLeft, maxRight - panelWidth);
+      const clampedLeft = Math.min(
+        Math.max(minLeft, triggerLeft),
+        maxAllowedLeft
+      );
+      setPanelLeft(clampedLeft);
+    },
+    []
+  );
+
+  const openCategory = React.useCallback(
+    (id: string) => {
+      cancelClose();
+      setHoveredCategory(id);
+      // Pre-clamp using maxWidth so the panel renders unsqueezed before
+      // layout measurement refines it to the exact rendered width.
+      updatePanelPosition(id, false);
+    },
+    [cancelClose, updatePanelPosition]
+  );
+
   const scheduleClose = React.useCallback(() => {
-    // Cancel any pending open first
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    // Cancel any pending timer first
+    cancelClose();
     // Delay the close so brief excursions (gap between trigger and panel,
     // accidental mouse-out for a few ms) don't dismiss the dropdown.
     closeTimerRef.current = setTimeout(() => {
       setHoveredCategory(null);
       closeTimerRef.current = null;
     }, 150);
-  }, []);
+  }, [cancelClose]);
 
   // Reset "View More" expansion whenever the hovered category changes, so
   // each fresh open starts at the first SUB_LIMIT items.
   React.useEffect(() => {
     setExpandedCats(new Set());
   }, [hoveredCategory]);
+
+  // Synchronously refine the dropdown position using its exact rendered width
+  // before paint, and keep it aligned on window resize or horizontal bar scroll.
+  useIsomorphicLayoutEffect(() => {
+    if (!hoveredCategory) return;
+    updatePanelPosition(hoveredCategory, true);
+
+    const handleReposition = () => updatePanelPosition(hoveredCategory, true);
+    const bar = barRef.current;
+    window.addEventListener("resize", handleReposition);
+    bar?.addEventListener("scroll", handleReposition, { passive: true });
+    return () => {
+      window.removeEventListener("resize", handleReposition);
+      bar?.removeEventListener("scroll", handleReposition);
+    };
+  }, [hoveredCategory, expandedCats, updatePanelPosition]);
 
   // Cleanup on unmount
   React.useEffect(() => {
@@ -197,13 +245,18 @@ export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
         className="relative z-30 border-b border-border bg-white"
         onMouseLeave={scheduleClose}
       >
-        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div
+          ref={wrapperRef}
+          className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-8"
+        >
           <div
             ref={barRef}
             className="flex items-center gap-0.5 overflow-x-auto py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1"
           >
             <Link
               href="/shop"
+              onMouseEnter={closeImmediately}
+              onFocus={closeImmediately}
               className="shrink-0 rounded-md px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary hover:bg-accent hover:text-accent-foreground sm:px-3 sm:text-sm"
             >
               All
@@ -217,6 +270,7 @@ export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
                   ref={(el) => { itemRefs.current[cat.id] = el; }}
                   className="shrink-0"
                   onMouseEnter={() => openCategory(cat.id)}
+                  onFocus={() => openCategory(cat.id)}
                 >
                   <Link
                     href={`/shop/${cat.slug}`}
@@ -236,90 +290,90 @@ export function MegaHero({ slides, categories, announcement }: MegaHeroProps) {
               );
             })}
           </div>
-        </div>
 
-        {/* Dropdown — rendered INSIDE the category bar container (z-30),
-            not inside the slider. Uses absolute positioning so it floats
-            above the slider without being clipped.
+          {/* Dropdown — rendered inside `wrapperRef` (the exact `relative`
+              container we measure against) so `left: panelLeft` aligns
+              pixel-for-pixel under the hovered category across all viewport
+              widths. Uses absolute positioning (z-50 inside the z-30 bar) so
+              it floats above the slider without being clipped by `barRef`'s
+              horizontal scroll container.
 
-            Position: anchored directly under the hovered category trigger
-            (left or right aligned depending on which half of the bar the
-            trigger sits in) instead of spanning the full bar width.
-
-            A transparent "bridge" div fills the vertical gap between the
-            trigger row and the visible panel, so the mouse can travel
-            between them without leaving the hover zone. */}
-        {activeSubs.length > 0 && activeCat && (
-          <div
-            className="pointer-events-auto absolute top-full z-50"
-            style={{
-              left: panelAnchorRight ? "auto" : panelLeft,
-              right: panelAnchorRight ? panelRight : "auto",
-              maxWidth: panelMaxWidth,
-            }}
-            onMouseEnter={() => openCategory(activeCat.id)}
-            onMouseLeave={scheduleClose}
-          >
-            {/* Invisible bridge — covers the gap between the bottom of the
-                category bar and the top of the visible panel, so the mouse
-                never leaves the hover zone while travelling down. */}
-            <div className="h-4 w-full" aria-hidden="true" />
-            <div className="w-fit min-w-[240px] max-w-[340px] rounded-xl border border-gray-200 bg-white/95 py-2 shadow-2xl backdrop-blur-xl">
-              <div className="px-4 py-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                  {activeCat.name}
-                </p>
-              </div>
-              <div className="max-h-[60vh] overflow-y-auto">
-                {(expandedCats.has(activeCat.id)
-                  ? activeSubs
-                  : activeSubs.slice(0, SUB_LIMIT)
-                ).map((sub) => (
-                  <Link
-                    key={sub.id}
-                    href={`/shop/${sub.slug}`}
-                    className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-accent hover:text-accent-foreground"
-                  >
-                    {sub.image && (
-                      <img
-                        src={sub.image}
-                        alt=""
-                        className="h-5 w-5 rounded-full object-cover ring-1 ring-black/5"
-                      />
-                    )}
-                    {sub.name}
-                  </Link>
-                ))}
-                {activeSubs.length > SUB_LIMIT && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedCats((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(activeCat.id)) next.delete(activeCat.id);
-                        else next.add(activeCat.id);
-                        return next;
-                      })
-                    }
-                    className="flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2 text-xs font-semibold text-accent-text transition-colors hover:bg-accent/10"
-                  >
-                    {expandedCats.has(activeCat.id) ? (
-                      <>
-                        Show less
-                        <ChevronDown className="h-3.5 w-3.5 rotate-180" />
-                      </>
-                    ) : (
-                      <>
-                        View {activeSubs.length - SUB_LIMIT} more
-                        <ChevronDown className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </button>
-                )}
+              A transparent "bridge" div fills the vertical gap between the
+              trigger row and the visible panel, so the mouse can travel
+              between them without leaving the hover zone. */}
+          {activeSubs.length > 0 && activeCat && (
+            <div
+              ref={panelRef}
+              className="pointer-events-auto absolute top-full z-50"
+              style={{
+                left: panelLeft,
+                maxWidth: panelMaxWidth,
+              }}
+              onMouseEnter={cancelClose}
+              onMouseLeave={scheduleClose}
+            >
+              {/* Invisible bridge — covers the gap between the bottom of the
+                  category bar and the top of the visible panel, so the mouse
+                  never leaves the hover zone while travelling down. */}
+              <div className="h-2 w-full" aria-hidden="true" />
+              <div className="w-fit min-w-[240px] max-w-full rounded-xl border border-gray-200 bg-white/95 py-2 shadow-2xl backdrop-blur-xl">
+                <div className="px-4 py-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    {activeCat.name}
+                  </p>
+                </div>
+                <div className="max-h-[60vh] overflow-y-auto">
+                  {(expandedCats.has(activeCat.id)
+                    ? activeSubs
+                    : activeSubs.slice(0, SUB_LIMIT)
+                  ).map((sub) => (
+                    <Link
+                      key={sub.id}
+                      href={`/shop/${sub.slug}`}
+                      onClick={closeImmediately}
+                      className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-accent hover:text-accent-foreground"
+                    >
+                      {sub.image && (
+                        <img
+                          src={sub.image}
+                          alt=""
+                          className="h-5 w-5 rounded-full object-cover ring-1 ring-black/5"
+                        />
+                      )}
+                      {sub.name}
+                    </Link>
+                  ))}
+                  {activeSubs.length > SUB_LIMIT && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedCats((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(activeCat.id)) next.delete(activeCat.id);
+                          else next.add(activeCat.id);
+                          return next;
+                        })
+                      }
+                      className="flex w-full items-center justify-center gap-1 rounded-lg px-4 py-2 text-xs font-semibold text-accent-text transition-colors hover:bg-accent/10"
+                    >
+                      {expandedCats.has(activeCat.id) ? (
+                        <>
+                          Show less
+                          <ChevronDown className="h-3.5 w-3.5 rotate-180" />
+                        </>
+                      ) : (
+                        <>
+                          View {activeSubs.length - SUB_LIMIT} more
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Search bar — mobile only.
