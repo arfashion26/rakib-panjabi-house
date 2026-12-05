@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminUserManager } from "@/components/admin/user-manager";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -108,22 +109,24 @@ export default function AdminCustomersPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-          Users & Customers
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Manage admin/staff members and view customer list
-        </p>
-      </div>
+      <AdminPageHeader
+        badge="People & Access"
+        title="Users & Customers"
+        description="View customer purchase history and manage admin or staff accounts"
+        icon={<Users className="h-5 w-5" />}
+        stats={[
+          { label: "Customers", value: customers.length, tone: "gold" },
+          { label: "Total Accounts", value: allUsers.length, tone: "blue" },
+        ]}
+      />
 
       <Tabs defaultValue="customers">
-        <TabsList className="mb-6">
-          <TabsTrigger value="customers">
+        <TabsList className="mb-6 rounded-xl border border-border/70 bg-card p-1 shadow-2xs">
+          <TabsTrigger value="customers" className="rounded-lg">
             <Users className="mr-2 h-4 w-4" />
             Customers ({customers.length})
           </TabsTrigger>
-          <TabsTrigger value="admins">
+          <TabsTrigger value="admins" className="rounded-lg">
             <Shield className="mr-2 h-4 w-4" />
             Admin & Staff
           </TabsTrigger>
@@ -131,23 +134,26 @@ export default function AdminCustomersPage() {
 
         <TabsContent value="customers">
           {/* Search */}
-          <div className="mb-6">
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+            <div className="relative min-w-[240px] flex-1 max-w-md">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search customers by name, email, or phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
+                className="h-10 rounded-xl pl-10"
               />
             </div>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+              {customers.length} customers
+            </span>
           </div>
 
           {/* Customers table */}
           {customers.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-12 text-center">
-              <Users className="mx-auto mb-3 h-12 w-12 text-muted-foreground/40" />
-              <p className="text-sm font-medium">
+            <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+              <Users className="mx-auto mb-3 h-12 w-12 text-muted-foreground/35" />
+              <p className="text-sm font-semibold">
                 {search ? "No customers match your search" : "No customers yet"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -157,7 +163,7 @@ export default function AdminCustomersPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
+            <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px]">
                   <thead className="border-b border-border bg-muted/30">

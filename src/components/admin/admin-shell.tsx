@@ -122,25 +122,24 @@ export function AdminShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-primary text-primary-foreground">
-      {/* Brand Logo Header — exact frontend logo */}
-      <div className="border-b border-primary-foreground/10 bg-black/20 px-4 py-4">
-        <Link href="/admin" onClick={() => setMobileOpen(false)} className="group block">
-          <div className="flex items-center justify-between gap-2">
-            <div className="relative flex h-16 w-44 items-center overflow-hidden sm:h-20 sm:w-48">
-              <img
-                src={logoUrl}
-                alt="alrakib.com"
-                className="h-full w-full object-contain object-left transition-transform duration-200 group-hover:scale-[1.03]"
-              />
-            </div>
+      {/* Brand Logo Header — exact frontend logo centered inside sidebar */}
+      <div className="border-b border-primary-foreground/10 bg-black/20 px-4 py-5">
+        <Link
+          href="/admin"
+          onClick={() => setMobileOpen(false)}
+          className="group flex flex-col items-center text-center"
+        >
+          <div className="relative flex h-20 w-44 items-center justify-center overflow-hidden sm:h-24 sm:w-48">
+            <img
+              src={logoUrl}
+              alt="alrakib.com"
+              className="h-full w-full object-contain object-center transition-transform duration-200 group-hover:scale-[1.03]"
+            />
           </div>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-accent ring-1 ring-accent/25">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Admin Console
-            </span>
-            <span className="text-[11px] text-primary-foreground/45">alrakib.com</span>
-          </div>
+          <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-accent ring-1 ring-accent/25">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Admin Console
+          </span>
         </Link>
       </div>
 
@@ -268,7 +267,7 @@ export function AdminShell({
         </aside>
 
         {/* Main Content Workspace */}
-        <main className="min-w-0 flex-1">
+        <main className="admin-workspace min-w-0 flex-1">
           {/* Desktop Sleek Top Bar */}
           <header className="sticky top-0 z-20 hidden border-b border-border/70 bg-background/90 backdrop-blur-md lg:block">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-3.5">

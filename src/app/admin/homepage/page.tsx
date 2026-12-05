@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Save, Loader2, Eye } from "lucide-react";
+import { Save, Loader2, Eye, Home } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -185,37 +186,43 @@ export default function AdminHomepagePage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Homepage Content
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Edit the content of your homepage sections
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <Link href="/" target="_blank">
-              <Eye className="mr-2 h-4 w-4" />
-              Preview
-            </Link>
-          </Button>
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <Save className="mr-2 h-4 w-4" />
-                Save Changes
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+      <AdminPageHeader
+        badge="Storefront"
+        title="Homepage Content"
+        description="Customize your hero slides, announcement bar, and featured storefront sections"
+        icon={<Home className="h-5 w-5" />}
+        actions={
+          <>
+            <Button
+              variant="ghost"
+              className="h-10 rounded-xl border border-primary-foreground/20 bg-primary-foreground/5 px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-foreground/15 hover:text-accent"
+              asChild
+            >
+              <Link href="/" target="_blank">
+                <Eye className="mr-1.5 h-4 w-4" />
+                Preview
+              </Link>
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={saving}
+              className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-1.5 h-4 w-4" />
+                  Save Changes
+                </>
+              )}
+            </Button>
+          </>
+        }
+      />
 
       <div className="space-y-6">
         {/* Announcement Bar */}

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { toast } from "sonner";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 
 interface BlogPost {
   id: string;
@@ -110,35 +111,43 @@ export default function AdminBlogPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Blog Posts
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {posts.length} posts ({publishedCount} published)
-          </p>
-        </div>
-        <Button onClick={() => { setEditingPost(null); setShowEditor(true); }}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Post
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Content & Media"
+        title="Blog Posts"
+        description="Write and manage editorial stories, style guides, and announcements"
+        icon={<FileText className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: posts.length, tone: "gold" },
+          { label: "Published", value: publishedCount, tone: "emerald" },
+        ]}
+        actions={
+          <Button
+            onClick={() => {
+              setEditingPost(null);
+              setShowEditor(true);
+            }}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            New Post
+          </Button>
+        }
+      />
 
       {posts.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground/40" />
-          <p className="text-sm font-medium">No blog posts yet</p>
+        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+          <FileText className="mx-auto mb-3 h-12 w-12 text-muted-foreground/35" />
+          <p className="text-sm font-semibold">No blog posts yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Create your first blog post to get started.
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {posts.map((post) => (
             <div
               key={post.id}
-              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background p-3"
+              className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-xs transition-all hover:shadow-sm"
             >
               {/* Cover image thumbnail or icon */}
               {post.cover_image ? (

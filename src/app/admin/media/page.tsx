@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -141,20 +142,25 @@ export default function AdminMediaPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Media Library
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {images.length} images · {formatSize(totalSize)} total
-          </p>
-        </div>
-        <Button onClick={() => setUploadOpen(true)}>
-          <Upload className="mr-2 h-4 w-4" />
-          Upload Image
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Asset Storage"
+        title="Media Library"
+        description="Upload, browse, copy URLs, and manage store images stored on Hostinger"
+        icon={<ImageIcon className="h-5 w-5" />}
+        stats={[
+          { label: "Images", value: images.length, tone: "gold" },
+          { label: "Size", value: formatSize(totalSize), tone: "blue" },
+        ]}
+        actions={
+          <Button
+            onClick={() => setUploadOpen(true)}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Upload className="mr-1.5 h-4 w-4" />
+            Upload Image
+          </Button>
+        }
+      />
 
       {/* Filters */}
       <div className="mb-6 flex flex-wrap items-center gap-3">

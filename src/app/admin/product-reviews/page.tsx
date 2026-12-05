@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -109,16 +110,15 @@ export default function AdminProductReviewsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Product Reviews
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Approve or reject customer reviews
-          </p>
-        </div>
-      </div>
+      <AdminPageHeader
+        badge="Moderation"
+        title="Product Reviews"
+        description="Approve, filter, or remove customer reviews submitted on product pages"
+        icon={<MessageSquare className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: reviews.length, tone: "gold" },
+        ]}
+      />
 
       {/* Filter tabs */}
       <div className="mb-6 flex gap-2">

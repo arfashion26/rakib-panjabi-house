@@ -18,7 +18,9 @@ import {
   Truck,
   StickyNote,
   Clock,
+  ShoppingCart,
 } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -247,93 +249,124 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-          Orders
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {orders.length} orders total
-        </p>
-      </div>
+      <AdminPageHeader
+        badge="Store Management"
+        title="Orders"
+        description="Track, confirm, update status, and print invoices for customer orders"
+        icon={<ShoppingCart className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: orders.length, tone: "gold" },
+          {
+            label: "Pending",
+            value: orders.filter((o) => o.status === "PENDING").length,
+            tone: "amber",
+          },
+          {
+            label: "Shipped",
+            value: orders.filter((o) => o.status === "SHIPPED").length,
+            tone: "blue",
+          },
+          {
+            label: "Delivered",
+            value: orders.filter((o) => o.status === "DELIVERED").length,
+            tone: "emerald",
+          },
+        ]}
+      />
 
-      {/* Filters */}
-      <div className="mb-6 space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      {/* Quick Status Pills + Search & Date Filter Card */}
+      <div className="mb-6 space-y-3 rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+        {/* 1-Click Status Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { value: "ALL", label: "All Orders" },
+            ...statusOptions,
+          ].map((s) => {
+            const count =
+              s.value === "ALL"
+                ? orders.length
+                : orders.filter((o) => o.status === s.value).length;
+            const active = statusFilter === s.value;
+            return (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setStatusFilter(s.value)}
+                className={
+                  active
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-accent shadow-xs transition-all"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/35 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                }
+              >
+                <span>{s.label}</span>
+                <span
+                  className={
+                    active
+                      ? "rounded-full bg-accent/20 px-1.5 py-0.5 text-[10px] font-bold text-accent"
+                      : "rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground"
+                  }
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search by order #, customer name, or phone..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="h-10 rounded-xl pl-10"
             />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All Status</SelectItem>
-              {statusOptions.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
 
-        {/* Date range filter row */}
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-muted/30 p-3">
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Date Range:
-          </span>
-          <Input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="h-9 w-[150px]"
-            aria-label="From date"
-          />
-          <span className="text-xs text-muted-foreground">to</span>
-          <Input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="h-9 w-[150px]"
-            aria-label="To date"
-          />
-          {hasDateFilter && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-9"
-              onClick={clearDateFilter}
-              title="Clear date filter"
-            >
-              <X className="mr-1 h-3.5 w-3.5" />
-              Clear
-            </Button>
-          )}
-          {hasDateFilter && (
-            <span className="ml-auto text-xs text-muted-foreground">
-              Showing {orders.length} order{orders.length === 1 ? "" : "s"} in
-              range
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-1.5">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="h-8 w-[140px] border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0"
+              aria-label="From date"
+            />
+            <span className="text-xs text-muted-foreground">to</span>
+            <Input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="h-8 w-[140px] border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0"
+              aria-label="To date"
+            />
+            {hasDateFilter && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={clearDateFilter}
+                title="Clear date filter"
+              >
+                <X className="mr-1 h-3.5 w-3.5" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Orders table */}
       {loading ? (
-        <div className="py-16 text-center">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="rounded-2xl border border-border/70 bg-card py-16 text-center shadow-xs">
+          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent-text" />
           <p className="text-sm text-muted-foreground">Loading orders...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <p className="text-sm font-medium">
+        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+          <ShoppingCart className="mx-auto mb-3 h-10 w-10 text-muted-foreground/35" />
+          <p className="text-sm font-semibold">
             {search || statusFilter !== "ALL"
               ? "No orders match your filters"
               : "No orders yet"}
@@ -345,7 +378,7 @@ export default function AdminOrdersPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px]">
               <thead className="border-b border-border bg-muted/30">

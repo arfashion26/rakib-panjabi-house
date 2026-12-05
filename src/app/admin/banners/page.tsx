@@ -3,6 +3,7 @@
 import { Plus, Edit, Trash2, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 
 const banners = [
   { id: "1", title: "Autumn Collection 2026", position: "HOMEPAGE_HERO", order: 1, status: "ACTIVE", clicks: 1245 },
@@ -14,26 +15,32 @@ const banners = [
 export default function AdminBannersPage() {
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Banners
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {banners.length} banners ({banners.filter((b) => b.status === "ACTIVE").length} active)
-          </p>
-        </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Banner
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Promotional Media"
+        title="Banners"
+        description="Manage promotional hero, flash-sale, and announcement banners"
+        icon={<ImageIcon className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: banners.length, tone: "gold" },
+          {
+            label: "Active",
+            value: banners.filter((b) => b.status === "ACTIVE").length,
+            tone: "emerald",
+          },
+        ]}
+        actions={
+          <Button className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Banner
+          </Button>
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         {banners.map((banner) => (
           <div
             key={banner.id}
-            className="overflow-hidden rounded-lg border border-border/60 bg-background"
+            className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs transition-all hover:shadow-md"
           >
             {/* Banner preview */}
             <div

@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PAGE_SLUGS, PAGE_INFO, type PageSlug } from "@/lib/page-content-config";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 
 interface PageListItem {
   slug: string;
@@ -33,15 +34,12 @@ export default function AdminPagesPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-          Page Content Manager
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Edit hero titles, descriptions, and body content for each page.
-          Changes go live immediately.
-        </p>
-      </div>
+      <AdminPageHeader
+        badge="Storefront Pages"
+        title="Page Content Manager"
+        description="Edit hero titles, descriptions, and body content for each store page — changes go live immediately"
+        icon={<FileText className="h-5 w-5" />}
+      />
 
       {selectedSlug ? (
         <PageEditor slug={selectedSlug} onBack={() => setSelectedSlug(null)} />

@@ -259,6 +259,28 @@
 }
 
 /* ============================================================
+   Unified Admin Workspace Polish
+   Gives every admin table, card, filter bar, and input a cohesive
+   flagship SaaS look matching the redesigned Admin Dashboard.
+   ============================================================ */
+.admin-workspace table thead tr {
+  background-color: color-mix(in oklch, var(--muted) 70%, transparent);
+}
+.admin-workspace table thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.admin-workspace table tbody tr {
+  transition: background-color 150ms ease;
+}
+.admin-workspace table tbody tr:hover {
+  background-color: color-mix(in oklch, var(--accent) 7%, var(--muted) 35%);
+}
+
+/* ============================================================
    Print styles for the admin invoice.
    The "Print Invoice" button opens the invoice sheet in a fresh
    window and prints that (see handlePrint in admin/orders/page.tsx),

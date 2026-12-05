@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPrice } from "@/lib/types";
 import { toast } from "sonner";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -113,20 +114,25 @@ export default function AdminCouponsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Coupons
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {coupons.length} coupons ({activeCount} active)
-          </p>
-        </div>
-        <Button onClick={() => setShowCreate(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Coupon
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Promotions"
+        title="Coupons"
+        description="Create percentage, fixed amount, or free-shipping discount codes"
+        icon={<Tag className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: coupons.length, tone: "gold" },
+          { label: "Active", value: activeCount, tone: "emerald" },
+        ]}
+        actions={
+          <Button
+            onClick={() => setShowCreate(true)}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Coupon
+          </Button>
+        }
+      />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">

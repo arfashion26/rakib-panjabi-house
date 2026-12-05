@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -136,20 +137,25 @@ export default function AdminMenuPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Header Menu
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {items.length} items ({activeCount} visible on website)
-          </p>
-        </div>
-        <Button onClick={openNew}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Menu Item
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Navigation"
+        title="Header Menu"
+        description="Control navigation menu links and their display order on the storefront"
+        icon={<MenuIcon className="h-5 w-5" />}
+        stats={[
+          { label: "Total Items", value: items.length, tone: "gold" },
+          { label: "Visible", value: activeCount, tone: "emerald" },
+        ]}
+        actions={
+          <Button
+            onClick={openNew}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Menu Item
+          </Button>
+        }
+      />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">

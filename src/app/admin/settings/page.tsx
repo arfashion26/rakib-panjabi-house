@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Save, Store, Truck, Mail, Loader2, Image as ImageIcon, DollarSign, Search, Shield, ChevronRight } from "lucide-react";
+import { Save, Store, Truck, Mail, Loader2, Image as ImageIcon, DollarSign, Search, Shield, ChevronRight, Settings } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -119,24 +120,26 @@ export default function AdminSettingsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Settings
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Manage your store configuration
-          </p>
-        </div>
-        <Button onClick={handleSave} disabled={saving}>
-          {saving ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="mr-2 h-4 w-4" />
-          )}
-          Save Changes
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Store Configuration"
+        title="Settings"
+        description="Manage brand logo, favicon, shipping, payment gateways, SEO, and security"
+        icon={<Settings className="h-5 w-5" />}
+        actions={
+          <Button
+            onClick={handleSave}
+            disabled={saving}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            {saving ? (
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-1.5 h-4 w-4" />
+            )}
+            Save Changes
+          </Button>
+        }
+      />
 
       <div className="space-y-6">
         {/* Brand Assets — Logo + Favicon */}

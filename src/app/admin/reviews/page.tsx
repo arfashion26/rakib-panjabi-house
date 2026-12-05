@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Dialog,
   DialogContent,
@@ -140,20 +141,25 @@ export default function AdminReviewsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Homepage Reviews
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {reviews.length} reviews ({activeCount} active on homepage)
-          </p>
-        </div>
-        <Button onClick={openNew}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Review
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Social Proof"
+        title="Homepage Reviews"
+        description="Manage curated customer testimonials and ratings"
+        icon={<Star className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: reviews.length, tone: "gold" },
+          { label: "Active", value: activeCount, tone: "emerald" },
+        ]}
+        actions={
+          <Button
+            onClick={openNew}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Review
+          </Button>
+        }
+      />
 
       {loading ? (
         <div className="flex items-center justify-center py-16">

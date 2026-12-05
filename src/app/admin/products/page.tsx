@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import {
   Select,
   SelectContent,
@@ -283,58 +284,78 @@ export default function AdminProductsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Products
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {products.length} products total · {products.filter(p => p.status === "ACTIVE").length} active
-          </p>
-        </div>
-        <Button onClick={openNew}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Product
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Catalog & Inventory"
+        title="Products"
+        description="Manage your store catalog, pricing, variants, stock, and product images"
+        icon={<Package className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: products.length, tone: "gold" },
+          {
+            label: "Active",
+            value: products.filter((p) => p.status === "ACTIVE").length,
+            tone: "emerald",
+          },
+          {
+            label: "Featured",
+            value: products.filter((p) => p.is_featured).length,
+            tone: "blue",
+          },
+        ]}
+        actions={
+          <Button
+            onClick={openNew}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Product
+          </Button>
+        }
+      />
 
-      {/* Search */}
-      <div className="mb-6">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      {/* Search & Result Bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
+        <div className="relative min-w-[240px] flex-1 max-w-lg">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search products by name or SKU..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
+            className="h-10 rounded-xl pl-10"
           />
         </div>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+          Showing {filtered.length} of {products.length} products
+        </span>
       </div>
 
       {/* Products */}
       {loading ? (
-        <div className="py-16 text-center">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="rounded-2xl border border-border/70 bg-card py-16 text-center shadow-xs">
+          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent-text" />
           <p className="text-sm text-muted-foreground">Loading products...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground/40" />
-          <p className="text-sm font-medium">
+        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+          <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground/35" />
+          <p className="text-sm font-semibold">
             {search ? "No products match your search" : "No products yet"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {search ? "Try a different search term" : "Click 'Add Product' to create your first product"}
           </p>
           {!search && (
-            <Button onClick={openNew} className="mt-4">
+            <Button
+              onClick={openNew}
+              className="mt-4 rounded-xl bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+            >
               <Plus className="mr-2 h-4 w-4" />
               Add Your First Product
             </Button>
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
               <thead className="border-b border-border bg-muted/30">

@@ -5,57 +5,56 @@ import { Shield, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AdminUserManager } from "@/components/admin/user-manager";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 
 export default function AdminUsersPage() {
   return (
     <div>
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-          <Link href="/admin">
-            <ArrowLeft className="mr-1 h-4 w-4" />
-            Back
-          </Link>
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Access Control"
+        title="Users & Roles"
+        description="Create staff members or admins with limited or full access, update roles, and manage passwords"
+        icon={<Shield className="h-5 w-5" />}
+        actions={
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="h-9 rounded-xl border border-primary-foreground/20 bg-primary-foreground/5 px-3 text-xs font-semibold text-primary-foreground hover:bg-primary-foreground/15 hover:text-accent"
+          >
+            <Link href="/admin">
+              <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+              Dashboard
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="mb-8">
-        <div className="flex items-center gap-2">
-          <Shield className="h-7 w-7 text-accent-text" />
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Users &amp; Roles
-          </h1>
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Create staff members or admins with limited or full access. Manage their
-          roles, change passwords, or remove admin access.
-        </p>
-      </div>
-
-      {/* Quick access cards */}
-      <div className="mb-8 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-border/60 bg-background p-4">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent-text">
+      {/* Quick access role cards */}
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs">
+          <div className="mb-1.5 inline-flex rounded-full bg-accent/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-text">
             Admin
           </div>
-          <p className="text-sm font-medium">Full Access</p>
+          <p className="text-sm font-bold text-foreground">Full Access</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Everything: products, orders, customers, settings, AND user creation.
           </p>
         </div>
-        <div className="rounded-lg border border-border/60 bg-background p-4">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-600">
+        <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs">
+          <div className="mb-1.5 inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700">
             Manager
           </div>
-          <p className="text-sm font-medium">Limited Access</p>
+          <p className="text-sm font-bold text-foreground">Limited Access</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Products, categories, orders, blog. No settings or user management.
           </p>
         </div>
-        <div className="rounded-lg border border-border/60 bg-background p-4">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-green-600">
+        <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs">
+          <div className="mb-1.5 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
             Staff
           </div>
-          <p className="text-sm font-medium">Orders Only</p>
+          <p className="text-sm font-bold text-foreground">Orders Only</p>
           <p className="mt-1 text-xs text-muted-foreground">
             View and manage orders. No access to products, settings, or users.
           </p>

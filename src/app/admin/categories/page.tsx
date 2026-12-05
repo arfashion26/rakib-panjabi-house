@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Edit, Trash2, Loader2, X, AlertCircle, ArrowUp, ArrowDown, Home, Eye, EyeOff } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2, X, AlertCircle, ArrowUp, ArrowDown, Home, Eye, EyeOff, Layers } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -148,33 +149,51 @@ export default function AdminCategoriesPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-medium tracking-tight md:text-3xl">
-            Categories
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {categories.length} categories · {categories.filter((c) => c.is_featured).length} featured
-          </p>
-        </div>
-        <Button onClick={openNew}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Category
-        </Button>
-      </div>
+      <AdminPageHeader
+        badge="Catalog Structure"
+        title="Categories"
+        description="Organize your product collections, featured categories, and homepage ordering"
+        icon={<Layers className="h-5 w-5" />}
+        stats={[
+          { label: "Total", value: categories.length, tone: "gold" },
+          {
+            label: "Featured",
+            value: categories.filter((c) => c.is_featured).length,
+            tone: "blue",
+          },
+          {
+            label: "Active",
+            value: categories.filter((c) => c.is_active).length,
+            tone: "emerald",
+          },
+        ]}
+        actions={
+          <Button
+            onClick={openNew}
+            className="h-10 rounded-xl bg-accent px-4 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent/90"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add Category
+          </Button>
+        }
+      />
 
       {loading ? (
-        <div className="py-16 text-center">
-          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-muted-foreground" />
+        <div className="rounded-2xl border border-border/70 bg-card py-16 text-center shadow-xs">
+          <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent-text" />
           <p className="text-sm text-muted-foreground">Loading categories...</p>
         </div>
       ) : categories.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <p className="text-sm font-medium">No categories yet</p>
+        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center shadow-xs">
+          <Layers className="mx-auto mb-3 h-10 w-10 text-muted-foreground/35" />
+          <p className="text-sm font-semibold">No categories yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Click &quot;Add Category&quot; to create your first category
           </p>
-          <Button onClick={openNew} className="mt-4">
+          <Button
+            onClick={openNew}
+            className="mt-4 rounded-xl bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+          >
             <Plus className="mr-2 h-4 w-4" />
             Add First Category
           </Button>
@@ -187,7 +206,7 @@ export default function AdminCategoriesPage() {
             <HomepageCategoryOrder categories={categories} />
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border/60 bg-background">
+          <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px]">
                 <thead className="border-b border-border bg-muted/30">
@@ -204,10 +223,25 @@ export default function AdminCategoriesPage() {
                 {categories.map((cat) => (
                   <tr key={cat.id} className="hover:bg-muted/20">
                     <td className="p-3">
-                      <p className="text-sm font-medium">{cat.name}</p>
-                      {cat.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-1">{cat.description}</p>
-                      )}
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-muted/40">
+                          {cat.image ? (
+                            <img
+                              src={cat.image}
+                              alt={cat.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Layers className="h-4 w-4 text-muted-foreground/45" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground">{cat.name}</p>
+                          {cat.description && (
+                            <p className="text-xs text-muted-foreground line-clamp-1">{cat.description}</p>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td className="p-3 text-sm text-muted-foreground">{cat.slug}</td>
                     <td className="p-3 text-center text-sm">{cat.order}</td>
