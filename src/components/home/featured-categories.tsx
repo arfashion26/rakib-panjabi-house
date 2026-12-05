@@ -41,7 +41,13 @@ export async function FeaturedCategories() {
     }
 
     // Prioritize featured categories + categories with the most active products
+    // Exclude store-hidden homepage categories (e.g. food storage tote bag)
+    const EXCLUDED_KEYWORDS = ["food storage tote bag"];
     const enriched = sorted
+      .filter((c) => {
+        const combined = `${c.name} ${c.slug}`.toLowerCase();
+        return !EXCLUDED_KEYWORDS.some((kw) => combined.includes(kw));
+      })
       .map((c) => {
         const productCount = countByCat.get(c.id) || 0;
         const fallbackProdId = firstProdByCat.get(c.id);

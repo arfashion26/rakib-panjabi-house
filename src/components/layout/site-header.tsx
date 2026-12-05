@@ -248,14 +248,14 @@ function ShopMegaMenu() {
  */
 function HeaderLogo({ size = "md" }: { size?: "sm" | "md" }) {
   const logoUrl = useLogoUrl();
-  const height = size === "sm" ? "h-12 sm:h-14" : "h-16 sm:h-20";
+  const height = size === "sm" ? "h-16 sm:h-20" : "h-24 sm:h-28 lg:h-30";
   return (
     <Link href="/" aria-label="Al-Rakib .com - Home" className="flex items-center group">
       <div className={cn("relative shrink-0 overflow-hidden aspect-[2/1] transition-transform group-hover:scale-105", height)}>
         <img
           src={logoUrl}
           alt="Al-Rakib .com"
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain object-left"
         />
       </div>
     </Link>
@@ -381,7 +381,7 @@ function DesktopHeader() {
           Logo (left) | Prominent search bar (center) | BD flag + Wishlist + Account + Cart (right) */}
       <div className="border-b border-primary-foreground/10 bg-primary text-primary-foreground shadow-md">
         <div className="mx-auto max-w-7xl px-4 lg:px-6">
-          <div className="flex h-24 items-center justify-between gap-4 lg:gap-6">
+          <div className="flex h-28 items-center justify-between gap-4 lg:h-32 lg:gap-6">
             {/* Left: Logo */}
             <div className="flex shrink-0 items-center">
               <HeaderLogo size="md" />
@@ -564,7 +564,7 @@ function MobileHeader() {
             <SheetContent side="left" className="w-[300px] overflow-y-auto bg-background p-0">
               <SheetHeader className="border-b border-border bg-primary px-4 py-4">
                 <SheetTitle className="flex items-center justify-between">
-                  <div className="relative h-12 overflow-hidden aspect-[2/1]">
+                  <div className="relative h-16 overflow-hidden aspect-[2/1]">
                     <img
                       src={logoUrl}
                       alt="Al-Rakib .com"

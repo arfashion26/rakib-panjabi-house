@@ -48,8 +48,8 @@ export function WhatsAppOrderCta() {
               </h2>
               <p className="mt-2 text-sm text-primary-foreground/75 sm:text-base">
                 {locale === "bn"
-                  ? "সরাসরি আমাদের হোয়াটসঅ্যাপে মেসেজ করুন অথবা কল করুন — প্রতিদিন সকাল ১০টা থেকে রাত ১০টা পর্যন্ত আমাদের টিম আপনার সেবায় প্রস্তুত।"
-                  : "Message us directly on WhatsApp or call our hotline — our team is available everyday from 10:00 AM to 10:00 PM."}
+                  ? "সরাসরি আমাদের হোয়াটসঅ্যাপে মেসেজ করুন অথবা কল করুন — আমরা সবসময় খোলা (২৪/৭) আপনার সেবায় প্রস্তুত।"
+                  : "Message us directly on WhatsApp or call our hotline — we are Always Open (24/7) to assist you."}
               </p>
             </div>
 

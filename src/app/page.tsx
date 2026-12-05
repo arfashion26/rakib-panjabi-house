@@ -26,13 +26,20 @@ export default async function Home() {
   const [content, trendingRes, catalogRes, categories] = await Promise.all([
     getHomepageContent(),
     getProducts({ isBestSeller: true, sortBy: "popular", limit: 8 }),
-    getProducts({ sortBy: "newest", limit: 120 }),
+    getProducts({ sortBy: "newest", limit: 250 }),
     getHomepageOrderedCategories(),
   ]);
 
   const trending = trendingRes.products;
   const catalogProducts = catalogRes.products;
   const totalActiveCount = catalogRes.total || catalogProducts.length;
+
+  // Categories excluded from homepage spotlight/tab sections by store preference
+  const EXCLUDED_SPOTLIGHT_KEYWORDS = ["food storage tote bag"];
+  const isExcludedCategory = (name: string, slug: string) => {
+    const combined = `${name} ${slug}`.toLowerCase();
+    return EXCLUDED_SPOTLIGHT_KEYWORDS.some((kw) => combined.includes(kw));
+  };
 
   // Build category product counts from the fetched catalog to power the
   // interactive Category Explorer tabs and Curated Category Spotlights.
@@ -47,6 +54,7 @@ export default async function Home() {
   }
 
   const rankedCategories: ExplorerCategory[] = categories
+    .filter((c) => !isExcludedCategory(c.name, c.slug))
     .map((c) => ({
       id: c.id,
       name: c.name,
