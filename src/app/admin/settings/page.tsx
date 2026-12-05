@@ -119,19 +119,19 @@ export default function AdminSettingsPage() {
 
   // Form state — controlled inputs
   const [form, setForm] = React.useState({
-    site_name: "alrakib.com",
-    tagline: "Premium Panjabi & Fashion for the Modern Gentleman",
+    site_name: "alRakib.com",
+    tagline: "Online Shopping in Bangladesh — Quality Bags, Fashion & Essentials",
     site_description:
-      "Premium quality Panjabis, shirts, pants, and ethnic wear with timeless elegance and modern designs.",
+      "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com with fast nationwide Cash on Delivery across Bangladesh.",
     // SEO / Site Identity
-    meta_title: "alrakib.com — Premium Panjabi & Fashion for Men",
+    meta_title: "alRakib.com — Online Shopping in Bangladesh",
     meta_description:
-      "Discover premium quality Panjabis, shirts, pants, and ethnic wear at alrakib.com. Shop the latest collections with timeless elegance and modern designs. Free shipping across Bangladesh.",
+      "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com with fast nationwide Cash on Delivery across Bangladesh.",
     meta_keywords:
-      "Panjabi, Men's fashion, Panjabi House, Bangladesh fashion, Ethnic wear, Sherwani, Kurta, Panjabi online shop, alrakib.com, Premium fashion",
-    og_title: "alrakib.com — Premium Panjabi & Fashion for Men",
+      "alRakib.com, online shopping Bangladesh, bags, school bags, travel bags, ladies bags, Panjabi, baby products, cash on delivery Bangladesh",
+    og_title: "alRakib.com — Online Shopping in Bangladesh",
     og_description:
-      "Premium quality Panjabis, shirts, and ethnic wear with timeless elegance and modern designs.",
+      "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com across Bangladesh.",
     logo_url: "",
     favicon_url: "",
     contact_email: "info@alrakib.com",

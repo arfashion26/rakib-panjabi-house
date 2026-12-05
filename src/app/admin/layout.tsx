@@ -13,8 +13,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: {
-      default: "Admin Dashboard — alrakib.com",
-      template: "%s | Admin — alrakib.com",
+      default: "Admin Panel | alRakib.com",
+      template: "%s | alRakib.com Admin",
+    },
+    description:
+      "Store management dashboard for alRakib.com — manage orders, products, categories, customers, courier bookings, and store settings.",
+    openGraph: {
+      title: "Admin Panel | alRakib.com",
+      description:
+        "Store management dashboard for alRakib.com.",
+      siteName: "alRakib.com",
     },
     robots: {
       index: false,

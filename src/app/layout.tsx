@@ -35,18 +35,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: metaTitle || "alrakib.com — Premium Panjabi & Fashion for Men",
-      template: "%s | alrakib.com",
+      default: metaTitle || "alRakib.com — Online Shopping in Bangladesh",
+      template: "%s | alRakib.com",
     },
-    description: metaDescription || "Discover premium quality Panjabis, shirts, pants, and ethnic wear at alrakib.com.",
+    description:
+      metaDescription ||
+      "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com with fast nationwide Cash on Delivery across Bangladesh.",
     keywords: metaKeywords ? metaKeywords.split(",").map((k: string) => k.trim()) : [
-      "Panjabi", "Men's fashion", "Panjabi House", "Bangladesh fashion",
-      "Ethnic wear", "Sherwani", "Kurta", "Panjabi online shop",
-      "alrakib.com", "Premium fashion",
+      "alRakib.com", "online shopping Bangladesh", "bags", "school bags",
+      "travel bags", "ladies bags", "Panjabi", "baby products",
+      "cash on delivery Bangladesh", "fashion",
     ],
-    authors: [{ name: "alrakib.com" }],
-    creator: "alrakib.com",
-    publisher: "alrakib.com",
+    authors: [{ name: "alRakib.com" }],
+    creator: "alRakib.com",
+    publisher: "alRakib.com",
     icons: {
       icon: iconUrl,
       shortcut: iconUrl,
@@ -60,23 +62,28 @@ export async function generateMetadata(): Promise<Metadata> {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "alrakib.com",
-    title: ogTitle || "alrakib.com — Premium Panjabi & Fashion",
-    description: ogDescription || "Premium quality Panjabis, shirts, and ethnic wear with timeless elegance and modern designs.",
+    siteName: "alRakib.com",
+    title: ogTitle || metaTitle || "alRakib.com — Online Shopping in Bangladesh",
+    description:
+      ogDescription ||
+      metaDescription ||
+      "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com across Bangladesh.",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "alrakib.com",
+        alt: "alRakib.com",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "alrakib.com — Premium Panjabi & Fashion",
+    title: ogTitle || metaTitle || "alRakib.com — Online Shopping in Bangladesh",
     description:
-      "Premium quality Panjabis, shirts, and ethnic wear with timeless elegance.",
+      ogDescription ||
+      metaDescription ||
+      "Shop quality bags, Panjabis, fashion & everyday essentials at alRakib.com.",
     images: ["/og-image.jpg"],
   },
   robots: {

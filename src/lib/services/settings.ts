@@ -56,11 +56,11 @@ export async function getBrandAssets(): Promise<{
     logoUrl: "/logo.png",
     faviconUrl: "/logo.png",
     usdRate: 110,
-    metaTitle: "alrakib.com — Premium Panjabi & Fashion for Men",
-    metaDescription: "Discover premium quality Panjabis, shirts, pants, and ethnic wear at alrakib.com. Shop the latest collections with timeless elegance and modern designs. Free shipping across Bangladesh.",
-    metaKeywords: "Panjabi, Men's fashion, Panjabi House, Bangladesh fashion, Ethnic wear, Sherwani, Kurta, Panjabi online shop, alrakib.com, Premium fashion",
-    ogTitle: "alrakib.com — Premium Panjabi & Fashion for Men",
-    ogDescription: "Premium quality Panjabis, shirts, and ethnic wear with timeless elegance and modern designs.",
+    metaTitle: "alRakib.com — Online Shopping in Bangladesh",
+    metaDescription: "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com with fast nationwide Cash on Delivery across Bangladesh.",
+    metaKeywords: "alRakib.com, online shopping Bangladesh, bags, school bags, travel bags, ladies bags, Panjabi, baby products, cash on delivery Bangladesh",
+    ogTitle: "alRakib.com — Online Shopping in Bangladesh",
+    ogDescription: "Shop quality bags, school & travel bags, Panjabis, fashion & everyday essentials at alRakib.com across Bangladesh.",
   };
   try {
     const supabase = createAdminClient();
