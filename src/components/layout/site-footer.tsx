@@ -189,7 +189,7 @@ export function SiteFooter() {
               aria-label="Cynlex Digital"
             >
               <img
-                src="https://diraphksavgifippktuh.supabase.co/storage/v1/object/public/homepage-images/general/1791118247981-t4h49bp6eo.png"
+                src="/api/uploads/general/1791118247981-t4h49bp6eo.png"
                 alt="Cynlex Digital"
                 className="h-5 w-auto opacity-80 transition-opacity group-hover:opacity-100"
                 loading="lazy"
