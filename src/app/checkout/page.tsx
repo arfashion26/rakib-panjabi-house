@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Container } from "@/components/layout/container";
+import { CheckoutWhatsAppHelp } from "@/components/checkout/checkout-whatsapp-help";
 import { formatPrice } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/language-context";
@@ -642,6 +643,11 @@ export default function CheckoutPage() {
               </>
             )}
           </Button>
+
+          {/* WhatsApp help — directly under the Place Order button (mobile) */}
+          <div className="lg:hidden">
+            <CheckoutWhatsAppHelp />
+          </div>
         </div>
 
         {/* Order summary */}
@@ -807,6 +813,11 @@ export default function CheckoutPage() {
                 </>
               )}
             </Button>
+
+            {/* WhatsApp help — directly under the Place Order button (desktop) */}
+            <div className="hidden lg:block">
+              <CheckoutWhatsAppHelp />
+            </div>
 
             {/* Trust badges */}
             <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">

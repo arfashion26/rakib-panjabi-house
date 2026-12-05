@@ -160,7 +160,11 @@
     "trustFastDelivery": "বাংলাদেশে দ্রুত ডেলিভারি",
     "trustEasyReturns": "৭ দিনের রিটার্ন",
     "deliveryInsideDhaka": "১ দিন",
-    "deliveryOutsideDhaka": "১-৩ দিন"
+    "deliveryOutsideDhaka": "১-৩ দিন",
+    "whatsappHelpTitle": "অর্ডার করার আগে কোনো প্রশ্ন আছে?",
+    "whatsappHelpText": "হোয়াটসঅ্যাপে আমাদের সাথে চ্যাট করুন — আমরা দ্রুত উত্তর দিই।",
+    "whatsappChatButton": "হোয়াটসঅ্যাপে চ্যাট করুন",
+    "whatsappPrefillMessage": "হ্যালো! আমার alrakib.com-এ অর্ডার করার আগে একটি প্রশ্ন আছে।"
   },
   "thankYou": {
     "title": "ধন্যবাদ!",

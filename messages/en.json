@@ -160,7 +160,11 @@
     "trustFastDelivery": "Fast delivery across Bangladesh",
     "trustEasyReturns": "7-day easy returns",
     "deliveryInsideDhaka": "1 day",
-    "deliveryOutsideDhaka": "1-3 days"
+    "deliveryOutsideDhaka": "1-3 days",
+    "whatsappHelpTitle": "Have a question before ordering?",
+    "whatsappHelpText": "Chat with us on WhatsApp — we reply fast.",
+    "whatsappChatButton": "Chat on WhatsApp",
+    "whatsappPrefillMessage": "Hello! I have a question before placing my order on alrakib.com."
   },
   "thankYou": {
     "title": "Thank You!",
