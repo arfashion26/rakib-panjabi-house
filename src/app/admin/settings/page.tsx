@@ -20,6 +20,8 @@ import {
   MapPin,
   Code2,
   Lock,
+  Send,
+  CheckCircle2,
 } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
@@ -113,6 +115,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<SettingsTab>("brand");
+  const [courierTab, setCourierTab] = React.useState<"steadfast" | "pathao" | "redx">("steadfast");
 
   // Form state — controlled inputs
   const [form, setForm] = React.useState({
@@ -143,6 +146,19 @@ export default function AdminSettingsPage() {
     cod_inside_dhaka: "70",
     cod_outside_dhaka: "120",
     usd_rate: "110",
+    // Courier API Credentials (left blank until configured by store admin)
+    courier_default_provider: "steadfast",
+    courier_steadfast_api_key: "",
+    courier_steadfast_secret_key: "",
+    courier_steadfast_base_url: "https://portal.packzy.com/api/v1",
+    courier_pathao_client_id: "",
+    courier_pathao_client_secret: "",
+    courier_pathao_username: "",
+    courier_pathao_password: "",
+    courier_pathao_store_id: "",
+    courier_pathao_sandbox: "false",
+    courier_redx_token: "",
+    courier_redx_pickup_store_id: "",
   });
 
   // Track previously-loaded logo/favicon URLs to invalidate cache only on change
@@ -595,6 +611,284 @@ export default function AdminSettingsPage() {
                     </div>
                   </div>
                 </div>
+              </SectionCard>
+
+              <SectionCard
+                icon={<Send className="h-4.5 w-4.5" />}
+                title="Courier API Integration (1-Click Order Entry)"
+                description="Enter your Steadfast, Pathao, or RedX API credentials below to send orders directly to courier from Admin → Orders"
+              >
+                {/* Default Courier Provider Selector */}
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 p-3.5">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">Default Courier Provider</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Pre-selected when you click &ldquo;Send to Courier&rdquo; on any order
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(["steadfast", "pathao", "redx"] as const).map((prov) => {
+                      const active = form.courier_default_provider === prov;
+                      const label =
+                        prov === "steadfast" ? "Steadfast" : prov === "pathao" ? "Pathao" : "RedX";
+                      return (
+                        <button
+                          key={prov}
+                          type="button"
+                          onClick={() => {
+                            update("courier_default_provider", prov);
+                            setCourierTab(prov);
+                          }}
+                          className={cn(
+                            "rounded-lg px-3 py-1.5 text-xs font-bold transition-all",
+                            active
+                              ? "bg-primary text-accent shadow-2xs"
+                              : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Provider Credential Sub-Tabs */}
+                <div className="mb-4 flex flex-wrap gap-2 border-b border-border/60 pb-3">
+                  {(
+                    [
+                      {
+                        id: "steadfast" as const,
+                        label: "Steadfast Courier",
+                        ready: Boolean(
+                          form.courier_steadfast_api_key && form.courier_steadfast_secret_key
+                        ),
+                      },
+                      {
+                        id: "pathao" as const,
+                        label: "Pathao Courier",
+                        ready: Boolean(
+                          form.courier_pathao_client_id &&
+                            form.courier_pathao_client_secret &&
+                            form.courier_pathao_username &&
+                            form.courier_pathao_password &&
+                            form.courier_pathao_store_id
+                        ),
+                      },
+                      {
+                        id: "redx" as const,
+                        label: "RedX Courier",
+                        ready: Boolean(form.courier_redx_token),
+                      },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setCourierTab(item.id)}
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all",
+                        courierTab === item.id
+                          ? "bg-accent text-accent-foreground shadow-2xs"
+                          : "border border-border/70 bg-muted/30 text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      {item.ready ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Ready
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                          Empty
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Steadfast Credentials */}
+                {courierTab === "steadfast" && (
+                  <div className="space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Get your <strong>API Key</strong> and <strong>Secret Key</strong> from{" "}
+                      <span className="font-semibold text-foreground">
+                        Steadfast Merchant Portal → More → API
+                      </span>
+                      . Paste them below and click <strong>Save Changes</strong>.
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="sfApiKey" className="text-xs font-semibold">
+                          Steadfast API Key
+                        </Label>
+                        <Input
+                          id="sfApiKey"
+                          value={form.courier_steadfast_api_key}
+                          onChange={(e) => update("courier_steadfast_api_key", e.target.value)}
+                          placeholder="Paste Steadfast Api-Key here"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="sfSecretKey" className="text-xs font-semibold">
+                          Steadfast Secret Key
+                        </Label>
+                        <Input
+                          id="sfSecretKey"
+                          type="password"
+                          value={form.courier_steadfast_secret_key}
+                          onChange={(e) => update("courier_steadfast_secret_key", e.target.value)}
+                          placeholder="Paste Steadfast Secret-Key here"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5 sm:col-span-2">
+                        <Label htmlFor="sfBaseUrl" className="text-xs font-semibold">
+                          API Base URL (Default: Packzy v1)
+                        </Label>
+                        <Input
+                          id="sfBaseUrl"
+                          value={form.courier_steadfast_base_url}
+                          onChange={(e) => update("courier_steadfast_base_url", e.target.value)}
+                          placeholder="https://portal.packzy.com/api/v1"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Pathao Credentials */}
+                {courierTab === "pathao" && (
+                  <div className="space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Get these credentials from{" "}
+                      <span className="font-semibold text-foreground">
+                        Pathao Merchant Panel → Developer API
+                      </span>{" "}
+                      and your active Pickup Store ID.
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="pathaoClientId" className="text-xs font-semibold">
+                          Client ID
+                        </Label>
+                        <Input
+                          id="pathaoClientId"
+                          value={form.courier_pathao_client_id}
+                          onChange={(e) => update("courier_pathao_client_id", e.target.value)}
+                          placeholder="Paste Pathao Client ID"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="pathaoClientSecret" className="text-xs font-semibold">
+                          Client Secret
+                        </Label>
+                        <Input
+                          id="pathaoClientSecret"
+                          type="password"
+                          value={form.courier_pathao_client_secret}
+                          onChange={(e) => update("courier_pathao_client_secret", e.target.value)}
+                          placeholder="Paste Pathao Client Secret"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="pathaoUsername" className="text-xs font-semibold">
+                          Merchant Email / Username
+                        </Label>
+                        <Input
+                          id="pathaoUsername"
+                          value={form.courier_pathao_username}
+                          onChange={(e) => update("courier_pathao_username", e.target.value)}
+                          placeholder="merchant@email.com"
+                          className="h-10 rounded-xl text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="pathaoPassword" className="text-xs font-semibold">
+                          Merchant Password
+                        </Label>
+                        <Input
+                          id="pathaoPassword"
+                          type="password"
+                          value={form.courier_pathao_password}
+                          onChange={(e) => update("courier_pathao_password", e.target.value)}
+                          placeholder="Pathao account password"
+                          className="h-10 rounded-xl text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="pathaoStoreId" className="text-xs font-semibold">
+                          Pickup Store ID
+                        </Label>
+                        <Input
+                          id="pathaoStoreId"
+                          value={form.courier_pathao_store_id}
+                          onChange={(e) => update("courier_pathao_store_id", e.target.value)}
+                          placeholder="e.g. 12345"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="flex items-end pb-2">
+                        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                          <input
+                            type="checkbox"
+                            checked={form.courier_pathao_sandbox === "true"}
+                            onChange={(e) =>
+                              update("courier_pathao_sandbox", e.target.checked ? "true" : "false")
+                            }
+                            className="h-4 w-4 rounded border-border"
+                          />
+                          Use Pathao Sandbox (Testing mode)
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* RedX Credentials */}
+                {courierTab === "redx" && (
+                  <div className="space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Generate an <strong>API Access Token</strong> from{" "}
+                      <span className="font-semibold text-foreground">
+                        RedX Merchant Panel → Open API / Integration
+                      </span>
+                      .
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5 sm:col-span-2">
+                        <Label htmlFor="redxToken" className="text-xs font-semibold">
+                          RedX API Access Token (JWT)
+                        </Label>
+                        <Input
+                          id="redxToken"
+                          type="password"
+                          value={form.courier_redx_token}
+                          onChange={(e) => update("courier_redx_token", e.target.value)}
+                          placeholder="Paste RedX API Access Token here"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="redxStoreId" className="text-xs font-semibold">
+                          Pickup Store ID (Optional)
+                        </Label>
+                        <Input
+                          id="redxStoreId"
+                          value={form.courier_redx_pickup_store_id}
+                          onChange={(e) => update("courier_redx_pickup_store_id", e.target.value)}
+                          placeholder="Optional RedX pickup store ID"
+                          className="h-10 rounded-xl font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </SectionCard>
 
               <PaymentMethodsConfig />

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClientHelper, createAdminClient } from "@/lib/supabase";
+import { COURIER_SETTING_KEYS } from "@/lib/courier";
 
 async function verifyAdmin() {
   const supabase = await createServerClientHelper();
@@ -41,6 +42,7 @@ export async function GET() {
         "facebook_url", "instagram_url", "youtube_url", "twitter_url",
         "free_shipping_threshold", "cod_inside_dhaka", "cod_outside_dhaka",
         "usd_rate",
+        ...COURIER_SETTING_KEYS,
       ]);
 
     if (error) {
@@ -99,6 +101,18 @@ export async function PUT(req: NextRequest) {
       cod_inside_dhaka: "text",
       cod_outside_dhaka: "text",
       usd_rate: "text",
+      courier_default_provider: "text",
+      courier_steadfast_api_key: "text",
+      courier_steadfast_secret_key: "text",
+      courier_steadfast_base_url: "text",
+      courier_pathao_client_id: "text",
+      courier_pathao_client_secret: "text",
+      courier_pathao_username: "text",
+      courier_pathao_password: "text",
+      courier_pathao_store_id: "text",
+      courier_pathao_sandbox: "text",
+      courier_redx_token: "text",
+      courier_redx_pickup_store_id: "text",
     };
 
     // Upsert each setting

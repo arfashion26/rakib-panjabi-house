@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Search,
   Eye,
@@ -19,6 +20,11 @@ import {
   StickyNote,
   Clock,
   ShoppingCart,
+  Send,
+  ExternalLink,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Button } from "@/components/ui/button";
@@ -79,7 +85,9 @@ interface Order {
   shipping_address_json?: string;
   billing_address_json?: string | null;
   shipping_method?: string | null;
+  shipping_provider?: string | null;
   tracking_number?: string | null;
+  tracking_url?: string | null;
   customer_note?: string | null;
   admin_note?: string | null;
   items?: OrderItem[];
@@ -162,6 +170,130 @@ export default function AdminOrdersPage() {
   const [invoiceOrder, setInvoiceOrder] = React.useState<Order | null>(null);
   const [deleteConfirm, setDeleteConfirm] = React.useState<Order | null>(null);
   const [deleting, setDeleting] = React.useState(false);
+
+  // Courier integration state
+  const [courierConfig, setCourierConfig] = React.useState<{
+    defaultProvider: "steadfast" | "pathao" | "redx";
+    configured: { steadfast: boolean; pathao: boolean; redx: boolean };
+  }>({
+    defaultProvider: "steadfast",
+    configured: { steadfast: false, pathao: false, redx: false },
+  });
+  const [courierOrder, setCourierOrder] = React.useState<Order | null>(null);
+  const [courierForm, setCourierForm] = React.useState({
+    provider: "steadfast" as "steadfast" | "pathao" | "redx",
+    recipientName: "",
+    recipientPhone: "",
+    recipientAddress: "",
+    codAmount: "0",
+    weightKg: "0.5",
+    note: "",
+  });
+  const [sendingCourier, setSendingCourier] = React.useState(false);
+  const [checkingStatusId, setCheckingStatusId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    fetch("/api/admin/orders/courier", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.configured) {
+          setCourierConfig({
+            defaultProvider: d.defaultProvider || "steadfast",
+            configured: d.configured,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function openCourierDialog(order: Order) {
+    const addr = parseAddress(order.shipping_address_json);
+    const fullAddr = [addr?.address, addr?.city, addr?.district].filter(Boolean).join(", ");
+    const itemSummary = (order.items || [])
+      .map(
+        (it) =>
+          `${it.name}${it.selected_size ? ` (${it.selected_size})` : ""}${it.quantity > 1 ? ` x${it.quantity}` : ""}`
+      )
+      .join(", ");
+    setCourierForm({
+      provider: courierConfig.defaultProvider || "steadfast",
+      recipientName: order.customer_name || addr?.name || "",
+      recipientPhone: order.customer_phone || addr?.phone || "",
+      recipientAddress: fullAddr || "",
+      codAmount: String(
+        order.payment_status === "PAID" ? 0 : Math.round(Number(order.grand_total || 0))
+      ),
+      weightKg: "0.5",
+      note: order.customer_note || itemSummary || "",
+    });
+    setCourierOrder(order);
+  }
+
+  async function submitCourierBooking() {
+    if (!courierOrder) return;
+    setSendingCourier(true);
+    try {
+      const res = await fetch("/api/admin/orders/courier", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: courierOrder.id,
+          provider: courierForm.provider,
+          recipientName: courierForm.recipientName,
+          recipientPhone: courierForm.recipientPhone,
+          recipientAddress: courierForm.recipientAddress,
+          codAmount: Number(courierForm.codAmount || 0),
+          weightKg: Number(courierForm.weightKg || 0.5),
+          note: courierForm.note,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        const b = data.booking;
+        toast.success(
+          `Sent to ${b.providerLabel}! Tracking: ${b.trackingCode || b.consignmentId}`
+        );
+        setCourierOrder(null);
+        loadOrders();
+        if (viewOrder?.id === courierOrder.id) {
+          setViewOrder({
+            ...viewOrder,
+            status: "SHIPPED",
+            shipping_provider: b.providerLabel,
+            tracking_number: b.trackingCode || b.consignmentId,
+            tracking_url: b.trackingUrl || null,
+          });
+        }
+      } else {
+        toast.error(data.error || "Failed to book courier");
+      }
+    } catch {
+      toast.error("Failed to connect to courier API");
+    } finally {
+      setSendingCourier(false);
+    }
+  }
+
+  async function checkLiveCourierStatus(order: Order) {
+    setCheckingStatusId(order.id);
+    try {
+      const res = await fetch("/api/admin/orders/courier", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.success(`${data.provider} Live Status: ${data.deliveryStatus}`);
+      } else {
+        toast.error(data.error || "Could not fetch courier status");
+      }
+    } catch {
+      toast.error("Could not fetch courier status");
+    } finally {
+      setCheckingStatusId(null);
+    }
+  }
 
   const loadOrders = React.useCallback(async () => {
     setLoading(true);
@@ -415,11 +547,32 @@ export default function AdminOrdersPage() {
                     <tr key={order.id} className="hover:bg-muted/20">
                       <td className="p-3">
                         <button
-                          className="font-medium text-accent-text hover:underline"
+                          className="font-semibold text-accent-text hover:underline"
                           onClick={() => setViewOrder(order)}
                         >
                           {order.order_number}
                         </button>
+                        {order.tracking_number && (
+                          <div className="mt-1 flex items-center gap-1">
+                            {order.tracking_url ? (
+                              <a
+                                href={order.tracking_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                              >
+                                <Truck className="h-2.5 w-2.5" />
+                                {order.shipping_provider || "Courier"} · {order.tracking_number}
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                                <Truck className="h-2.5 w-2.5" />
+                                {order.shipping_provider || "Courier"} · {order.tracking_number}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="p-3">
                         <p className="text-sm font-medium">
@@ -467,6 +620,23 @@ export default function AdminOrdersPage() {
                       </td>
                       <td className="p-3">
                         <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className={
+                              order.tracking_number
+                                ? "h-8 w-8 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                                : "h-8 w-8 text-amber-600 hover:bg-accent/20 hover:text-foreground"
+                            }
+                            onClick={() => openCourierDialog(order)}
+                            title={
+                              order.tracking_number
+                                ? `Booked with ${order.shipping_provider || "Courier"} (Click to re-send)`
+                                : "Send to Courier API"
+                            }
+                          >
+                            <Send className="h-4 w-4" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -887,16 +1057,234 @@ export default function AdminOrdersPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  variant="outline"
-                  className="ml-auto"
-                  onClick={() => setInvoiceOrder(viewOrder)}
-                >
-                  <Printer className="mr-2 h-4 w-4" />
-                  Generate Invoice
-                </Button>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  {viewOrder.tracking_number && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={checkingStatusId === viewOrder.id}
+                      onClick={() => checkLiveCourierStatus(viewOrder)}
+                    >
+                      {checkingStatusId === viewOrder.id ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      Check Courier Status
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    className="bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+                    onClick={() => openCourierDialog(viewOrder)}
+                  >
+                    <Send className="mr-1.5 h-3.5 w-3.5" />
+                    {viewOrder.tracking_number ? "Re-send to Courier" : "Send to Courier"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setInvoiceOrder(viewOrder)}
+                  >
+                    <Printer className="mr-1.5 h-3.5 w-3.5" />
+                    Generate Invoice
+                  </Button>
+                </div>
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* ===== Send to Courier Dialog ===== */}
+      {courierOrder && (
+        <Dialog
+          open={!!courierOrder}
+          onOpenChange={(open) => {
+            if (!open) setCourierOrder(null);
+          }}
+        >
+          <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-accent">
+                  <Truck className="h-4 w-4" />
+                </span>
+                Send Order {courierOrder.order_number} to Courier
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-4 py-2">
+              {/* Courier Provider Selector */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Select Courier Provider
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "steadfast" as const, label: "Steadfast" },
+                      { id: "pathao" as const, label: "Pathao" },
+                      { id: "redx" as const, label: "RedX" },
+                    ] as const
+                  ).map((p) => {
+                    const selected = courierForm.provider === p.id;
+                    const ready = courierConfig.configured[p.id];
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          setCourierForm((prev) => ({ ...prev, provider: p.id }))
+                        }
+                        className={
+                          selected
+                            ? "flex flex-col items-center gap-1 rounded-xl border-2 border-primary bg-accent/20 px-3 py-2.5 text-xs font-bold text-foreground shadow-2xs"
+                            : "flex flex-col items-center gap-1 rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-xs font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                        }
+                      >
+                        <span>{p.label}</span>
+                        {ready ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600">
+                            <CheckCircle2 className="h-3 w-3" /> Ready
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-amber-600">Not set</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Warning if selected courier credentials are empty */}
+              {!courierConfig.configured[courierForm.provider] && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div>
+                    <p className="font-bold">API credentials not added yet</p>
+                    <p className="mt-0.5 text-amber-800">
+                      Add your {courierForm.provider.toUpperCase()} API keys in{" "}
+                      <Link
+                        href="/admin/settings"
+                        className="font-bold underline hover:text-foreground"
+                      >
+                        Admin → Settings → Shipping &amp; Payments
+                      </Link>{" "}
+                      to enable 1-click parcel booking.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Recipient Fields (Pre-filled & Editable) */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">Recipient Name *</label>
+                  <Input
+                    value={courierForm.recipientName}
+                    onChange={(e) =>
+                      setCourierForm((p) => ({ ...p, recipientName: e.target.value }))
+                    }
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">Recipient Phone *</label>
+                  <Input
+                    value={courierForm.recipientPhone}
+                    onChange={(e) =>
+                      setCourierForm((p) => ({ ...p, recipientPhone: e.target.value }))
+                    }
+                    className="h-10 rounded-xl font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">Delivery Address *</label>
+                <textarea
+                  rows={2}
+                  value={courierForm.recipientAddress}
+                  onChange={(e) =>
+                    setCourierForm((p) => ({ ...p, recipientAddress: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">COD Collection Amount (৳)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={courierForm.codAmount}
+                    onChange={(e) =>
+                      setCourierForm((p) => ({ ...p, codAmount: e.target.value }))
+                    }
+                    className="h-10 rounded-xl font-bold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">Weight (kg)</label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    value={courierForm.weightKg}
+                    onChange={(e) =>
+                      setCourierForm((p) => ({ ...p, weightKg: e.target.value }))
+                    }
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">Delivery Note / Parcel Contents</label>
+                <Input
+                  value={courierForm.note}
+                  onChange={(e) =>
+                    setCourierForm((p) => ({ ...p, note: e.target.value }))
+                  }
+                  placeholder="Optional instructions for courier rider"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setCourierOrder(null)}
+                disabled={sendingCourier}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={submitCourierBooking}
+                disabled={sendingCourier}
+                className="bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+              >
+                {sendingCourier ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="mr-2 h-4 w-4" />
+                    Confirm &amp; Send to{" "}
+                    {courierForm.provider === "steadfast"
+                      ? "Steadfast"
+                      : courierForm.provider === "pathao"
+                        ? "Pathao"
+                        : "RedX"}
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
