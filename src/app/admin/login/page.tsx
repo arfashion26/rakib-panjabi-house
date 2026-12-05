@@ -2,17 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Lock, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
+import { Lock, ShieldCheck, Loader2 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signInWithEmail } from "@/lib/auth-actions";
 import { toast } from "sonner";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -23,19 +20,19 @@ export default function AdminLoginPage() {
 
     setLoading(true);
     try {
-      const result = await signInWithEmail({ email, password });
+      const res = await fetch("/api/auth/admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const result = await res.json();
       if (result.success) {
-        if (result.role && ["SUPER_ADMIN", "ADMIN", "MANAGER", "STAFF"].includes(result.role)) {
-          toast.success("Welcome back, Admin!");
-          router.push("/admin");
-          router.refresh();
-        } else {
-          toast.error("This account doesn't have admin privileges.");
-        }
+        toast.success("Welcome back, Admin!");
+        window.location.href = "/admin";
       } else {
         toast.error(result.error || "Login failed. Please check your credentials.");
       }
-    } catch (e: any) {
+    } catch {
       toast.error("An unexpected error occurred.");
     } finally {
       setLoading(false);

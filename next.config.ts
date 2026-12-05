@@ -51,9 +51,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Experimental features for performance
+  // Experimental features for performance & reverse proxy (Cloudflare + Hostinger)
   experimental: {
     optimizePackageImports: ["lucide-react", "@radix-ui/react-icons"],
+    serverActions: {
+      allowedOrigins: ["alrakib.com", "www.alrakib.com"],
+    },
   },
 };
 

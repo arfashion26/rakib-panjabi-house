@@ -1037,8 +1037,49 @@ function createAuthApi(withCookies: boolean) {
           "SELECT * FROM `auth_users` WHERE `email` = ? LIMIT 1",
           [normEmail]
         );
-        const userRow = rows[0];
-        if (!userRow || !verifyPassword(password, userRow.password_hash)) {
+        let userRow = rows[0];
+
+        // Check normal DB password hash first
+        let passwordValid = Boolean(
+          userRow && verifyPassword(password, userRow.password_hash)
+        );
+
+        // Also honor ADMIN_EMAIL + ADMIN_PASSWORD environment variables if configured
+        // in Hostinger Environment Variables, syncing the DB admin row automatically.
+        const envAdminEmail = (process.env.ADMIN_EMAIL || "").toLowerCase().trim();
+        const envAdminPass = process.env.ADMIN_PASSWORD || "";
+        if (
+          !passwordValid &&
+          envAdminEmail &&
+          envAdminPass &&
+          normEmail === envAdminEmail &&
+          password === envAdminPass
+        ) {
+          passwordValid = true;
+          const now = nowMysqlDateTime();
+          const newHash = hashPassword(password);
+          if (userRow) {
+            await pool.query(
+              "UPDATE `auth_users` SET `password_hash` = ?, `updated_at` = ? WHERE `id` = ?",
+              [newHash, now, userRow.id]
+            );
+          } else {
+            const newId = crypto.randomUUID();
+            await pool.query(
+              `INSERT INTO \`auth_users\` (\`id\`, \`email\`, \`password_hash\`, \`email_confirmed\`, \`user_metadata\`, \`created_at\`, \`updated_at\`)
+               VALUES (?, ?, ?, 1, ?, ?, ?)`,
+              [newId, normEmail, newHash, JSON.stringify({ role: "SUPER_ADMIN", name: "Admin" }), now, now]
+            );
+            await ensureProfileRow(newId, normEmail, { role: "SUPER_ADMIN", name: "Admin" });
+            const [freshRows] = await pool.query<RowDataPacket[]>(
+              "SELECT * FROM `auth_users` WHERE `id` = ? LIMIT 1",
+              [newId]
+            );
+            userRow = freshRows[0];
+          }
+        }
+
+        if (!userRow || !passwordValid) {
           return {
             data: { user: null, session: null },
             error: { message: "Invalid login credentials" },
