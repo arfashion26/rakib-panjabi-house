@@ -26,6 +26,7 @@ import {
   Plus,
   ExternalLink,
   PanelLeft,
+  UserX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, group: "main" },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart, group: "main" },
+  { href: "/admin/incomplete-orders", label: "Incomplete Orders", icon: UserX, group: "main" },
   { href: "/admin/customers", label: "Customers", icon: Users, group: "main" },
 
   { href: "/admin/products", label: "Products", icon: Package, group: "catalog" },

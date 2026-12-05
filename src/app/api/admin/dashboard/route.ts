@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClientHelper, createAdminClient } from "@/lib/supabase";
+import { getMysqlPool } from "@/lib/mysql-pool";
+import { ensureIncompleteOrdersTable } from "@/lib/incomplete-orders";
 
 /**
  * GET /api/admin/dashboard
@@ -183,6 +185,25 @@ export async function GET() {
       }));
     }
 
+    // Fetch active Incomplete Orders count & potential revenue (non-blocking)
+    let incompleteOrdersCount = 0;
+    let incompletePotentialRevenue = 0;
+    try {
+      await ensureIncompleteOrdersTable();
+      const pool = getMysqlPool();
+      const [incRows] = await pool.query<any[]>(
+        `SELECT COUNT(*) AS cnt, COALESCE(SUM(\`grand_total\`), 0) AS total_amt
+         FROM \`incomplete_orders\`
+         WHERE \`status\` IN ('INCOMPLETE', 'CALLED')`
+      );
+      if (incRows && incRows[0]) {
+        incompleteOrdersCount = Number(incRows[0].cnt || 0);
+        incompletePotentialRevenue = Number(incRows[0].total_amt || 0);
+      }
+    } catch {
+      // ignore if table unavailable
+    }
+
     return NextResponse.json({
       success: true,
       data: {
@@ -195,6 +216,8 @@ export async function GET() {
         totalCustomers: customersRes.count || 0,
         totalProducts: productsRes.count || 0,
         totalCategories: categoriesRes.count || 0,
+        incompleteOrdersCount,
+        incompletePotentialRevenue,
         statusCounts,
         last7Days,
         recentOrders: recentOrdersRes.data || [],

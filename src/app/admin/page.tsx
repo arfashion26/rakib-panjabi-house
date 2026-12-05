@@ -19,10 +19,10 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
-  Tag,
   TrendingUp,
   Truck,
   Users,
+  UserX,
   XCircle,
 } from "lucide-react";
 import { formatPrice } from "@/lib/types";
@@ -69,6 +69,8 @@ interface DashboardData {
   totalCustomers: number;
   totalProducts: number;
   totalCategories: number;
+  incompleteOrdersCount?: number;
+  incompletePotentialRevenue?: number;
   statusCounts: Record<string, number>;
   last7Days: DayPoint[];
   recentOrders: RecentOrder[];
@@ -279,16 +281,16 @@ export default function AdminDashboard() {
       href: "/admin/orders",
     },
     {
+      label: "Incomplete",
+      desc: `${data.incompleteOrdersCount || 0} leads`,
+      icon: UserX,
+      href: "/admin/incomplete-orders",
+    },
+    {
       label: "Categories",
       desc: `${data.totalCategories} active`,
       icon: Layers,
       href: "/admin/categories",
-    },
-    {
-      label: "Coupons",
-      desc: "Promo codes",
-      icon: Tag,
-      href: "/admin/coupons",
     },
     {
       label: "Homepage",
@@ -353,6 +355,19 @@ export default function AdminDashboard() {
                 Manage Orders
               </Link>
             </Button>
+            {(data.incompleteOrdersCount || 0) > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-10 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 text-xs font-bold text-amber-200 hover:bg-amber-500/25 hover:text-white"
+                asChild
+              >
+                <Link href="/admin/incomplete-orders">
+                  <UserX className="mr-1.5 h-3.5 w-3.5" />
+                  {data.incompleteOrdersCount} Incomplete
+                </Link>
+              </Button>
+            )}
             <Button
               size="icon"
               variant="ghost"

@@ -104,8 +104,23 @@ export default function CheckoutPage() {
     address?: string;
   }>({});
 
-  // Load gift card order on mount
+  // Per-session checkout key for silent Incomplete Order (Abandoned Checkout) capture
+  const checkoutSessionKeyRef = React.useRef<string>("");
+  const lastCapturedHashRef = React.useRef<string>("");
+
+  // Load gift card order & checkout session key on mount
   React.useEffect(() => {
+    try {
+      let existingKey = sessionStorage.getItem("rph_checkout_session_key");
+      if (!existingKey) {
+        existingKey = `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem("rph_checkout_session_key", existingKey);
+      }
+      checkoutSessionKeyRef.current = existingKey;
+    } catch {
+      checkoutSessionKeyRef.current = `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
     const gc = sessionStorage.getItem("giftCardOrder");
     if (gc) {
       try {
@@ -137,6 +152,83 @@ export default function CheckoutPage() {
       router.push("/cart");
     }
   }, [items.length, orderPlaced, giftCardOrder, router]);
+
+  // Silent debounced capture of Incomplete Orders (Abandoned Checkouts)
+  // Fires 1.2s after customer enters a phone (>= 6 digits) or name + address,
+  // and flushes on tab close via sendBeacon so leads are never lost.
+  React.useEffect(() => {
+    if (orderPlaced || giftCardOrder || items.length === 0) return;
+
+    const digits = form.phone.replace(/[^0-9]/g, "");
+    const hasMeaningfulInfo =
+      digits.length >= 6 || (form.name.trim().length >= 2 && form.address.trim().length >= 4);
+    if (!hasMeaningfulInfo) return;
+
+    const payload = {
+      sessionKey: checkoutSessionKeyRef.current,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      area: form.area,
+      note: form.note.trim(),
+      items: items.map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        slug: item.slug,
+        sku: item.sku,
+        image: item.image,
+        price: item.price,
+        discountPrice: item.discountPrice,
+        quantity: item.quantity,
+        selectedSize: item.selectedSize,
+        selectedColor: item.selectedColor,
+      })),
+      subtotal,
+      deliveryCharge: codCharge,
+      total,
+    };
+
+    const payloadJson = JSON.stringify(payload);
+    if (payloadJson === lastCapturedHashRef.current) return;
+
+    const timer = setTimeout(() => {
+      if (!payload.sessionKey) return;
+      lastCapturedHashRef.current = payloadJson;
+      fetch("/api/checkout/incomplete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payloadJson,
+        keepalive: true,
+      }).catch(() => {});
+    }, 1200);
+
+    const handlePageHide = () => {
+      if (!payload.sessionKey || payloadJson === lastCapturedHashRef.current) return;
+      lastCapturedHashRef.current = payloadJson;
+      try {
+        const blob = new Blob([payloadJson], { type: "application/json" });
+        navigator.sendBeacon("/api/checkout/incomplete", blob);
+      } catch {}
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [
+    form.name,
+    form.phone,
+    form.address,
+    form.area,
+    form.note,
+    items,
+    subtotal,
+    codCharge,
+    total,
+    orderPlaced,
+    giftCardOrder,
+  ]);
 
   function updateField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -317,6 +409,21 @@ export default function CheckoutPage() {
 
       if (result.success) {
         setOrderPlaced(true);
+        // Mark any captured incomplete checkout draft as RECOVERED so it leaves the incomplete queue
+        if (checkoutSessionKeyRef.current) {
+          fetch("/api/checkout/incomplete", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sessionKey: checkoutSessionKeyRef.current,
+              orderNumber: result.orderNumber || "",
+            }),
+            keepalive: true,
+          }).catch(() => {});
+          try {
+            sessionStorage.removeItem("rph_checkout_session_key");
+          } catch {}
+        }
         clearCart();
         // Clear gift card order from sessionStorage
         if (giftCardOrder) {
