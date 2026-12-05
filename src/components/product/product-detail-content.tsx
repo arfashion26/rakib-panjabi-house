@@ -793,64 +793,69 @@ export function ProductDetailContent({
                 </div>
               )}
 
-              {/* Primary CTA Row: Quantity + Order Now (Gold) + Add to Cart (Charcoal) */}
+              {/* Primary CTA Row: Compact Quantity + Equal-Width Large Buy Now & Add to Cart */}
               <div className="mt-5 space-y-2.5 border-t border-border/60 pt-5">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
-                  {/* Quantity Stepper */}
-                  <div className="flex h-12 shrink-0 items-center justify-between rounded-xl border border-border bg-background px-1 sm:w-32">
+                  {/* Compact Quantity Stepper */}
+                  <div className="flex h-[54px] w-28 shrink-0 items-center justify-between rounded-xl border border-border bg-background px-1 sm:w-24">
                     <button
                       type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       disabled={quantity <= 1}
                       aria-label="Decrease quantity"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted disabled:opacity-35"
+                      className="flex h-8 w-7 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted disabled:opacity-35"
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="min-w-8 text-center text-sm font-bold text-foreground">
+                    <span className="min-w-6 text-center text-sm font-bold text-foreground">
                       {quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuantity(quantity + 1)}
                       aria-label="Increase quantity"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted"
+                      className="flex h-8 w-7 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
-                  {/* Order Now — Signature Gold Primary Conversion CTA */}
-                  <Button
-                    size="lg"
-                    className={cn(
-                      "h-12 flex-1 rounded-xl bg-accent text-sm font-bold text-accent-foreground shadow-sm transition-all hover:bg-accent/90 sm:text-base",
-                      isInStock && hasMissingSelection && "opacity-85"
-                    )}
-                    onClick={handleBuyNow}
-                    disabled={!isInStock}
-                  >
-                    <Zap className="mr-2 h-4.5 w-4.5 fill-current" />
-                    {isInStock
-                      ? locale === "bn"
-                        ? "অর্ডার করুন (Cash on Delivery)"
-                        : `${t("productDetail.buyNow")} · COD`
-                      : t("productDetail.outOfStock")}
-                  </Button>
+                  {/* Equal-Width Larger Primary Action Buttons */}
+                  <div className="grid flex-1 grid-cols-2 gap-2.5">
+                    {/* Buy Now — Signature Gold Primary Conversion CTA */}
+                    <Button
+                      size="lg"
+                      className={cn(
+                        "h-[54px] w-full rounded-xl bg-accent px-4 text-sm font-bold text-accent-foreground shadow-sm transition-all hover:bg-accent/90 sm:text-base",
+                        isInStock && hasMissingSelection && "opacity-85"
+                      )}
+                      onClick={handleBuyNow}
+                      disabled={!isInStock}
+                    >
+                      <Zap className="mr-2 h-4.5 w-4.5 shrink-0 fill-current" />
+                      <span className="truncate">
+                        {isInStock
+                          ? locale === "bn"
+                            ? "অর্ডার করুন"
+                            : `${t("productDetail.buyNow")} · COD`
+                          : t("productDetail.outOfStock")}
+                      </span>
+                    </Button>
 
-                  {/* Add to Cart — Sleek Charcoal CTA */}
-                  <Button
-                    size="lg"
-                    className={cn(
-                      "h-12 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 sm:px-6",
-                      isInStock && hasMissingSelection && "opacity-85"
-                    )}
-                    onClick={handleAddToCart}
-                    disabled={!isInStock}
-                  >
-                    <ShoppingBag className="mr-2 h-4 w-4" />
-                    {t("productDetail.addToCart")}
-                  </Button>
+                    {/* Add to Cart — Matching Equal-Width Sleek Charcoal CTA */}
+                    <Button
+                      size="lg"
+                      className={cn(
+                        "h-[54px] w-full rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 sm:text-base",
+                        isInStock && hasMissingSelection && "opacity-85"
+                      )}
+                      onClick={handleAddToCart}
+                      disabled={!isInStock}
+                    >
+                      <ShoppingBag className="mr-2 h-4.5 w-4.5 shrink-0" />
+                      <span className="truncate">{t("productDetail.addToCart")}</span>
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Secondary Instant Order Row: WhatsApp + Hotline Call */}
